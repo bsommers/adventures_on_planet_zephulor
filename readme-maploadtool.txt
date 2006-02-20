@@ -1,0 +1,3 @@
+Mapload tool is a command line utility for editing map files, run "maploadtool.py" without any arguments for usage details.
+
+Map files are named using the convention: "map_section-01.data", "map_section-02.data", etc...
