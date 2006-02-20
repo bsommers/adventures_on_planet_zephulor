@@ -1,0 +1,1 @@
+lame --abr 192 -b 64 -q 2 --tt "SongTitle" --ta "Aaron Hachez" --tl "Adventures on Planet Zephulor" --ty "2003" file.wav file.mp3

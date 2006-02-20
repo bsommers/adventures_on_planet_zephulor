@@ -1,0 +1,11 @@
+# Image attributes
+dict { numtiles:0, colorkey:-1, tilewidth:32, tileheight:32, top:0, left:0, bottom:0, right:0 }
+
+# Filename of image
+'imagefile'
+
+# Bounding rect offsets x1, y1, x2, y2
+[ 0, 0, 0, 0 ]
+
+# Animation cel list
+list []
