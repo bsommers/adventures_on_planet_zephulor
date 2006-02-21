@@ -1,0 +1,182 @@
+This is a basic map editor for map files created for "Adventures on Planet Zephulor"
+
+This program is released under the GNU General Public License. Please see "COPYING.txt" which should have come with this package for details.
+
+This editor was used to create all of the levels for APZ, but it is in a beta state. No guarantee is made concerning your ability to use it.
+
+To make basic maps, this editor should be sufficient, but if you intend to add new monsters or sounds, you will need to understand the python scripting language.
+
+-----------------
+Usage:
+
+Create new: 
+
+ maptool create <filename> <tilefile> <number of tiles wide> <numtiles heigh> <bgimgtag> <musicfile>
+
+Load pre-existing: 
+ 
+ maptool <filename>
+
+Please note, when specifying the filename, you do not need to specify path.  The map tool automatically looks in the directory immediately above this one for the "data" directory, and loads all of it's resources from there.
+
+-----------------
+General Controls:
+
+ESC = quit
+F1 = save map
+F5 = load map
+1 = Set tile type to "Erase"
+2 = Set tile type to "Invisible"
+3 = Set tile type to "End of level"
+4 = Set tile type to "NPC Block" ( A block that's invisible to the player, but affects the npc like a normal tile.
+UP = Scroll tile/char menu up
+DOWN = Scroll tile/char menu Down
+LEFT = Switch between tile and char menu
+RIGHT = Switch between tile and char menu
+SPACE = Change currently selected tiles to whatever tiles are currently selected for insert. If erase, will erase all. If you hold down shift while selecting tiles from the tile menu, you will see the "Menu items selected" number increase in the bottom menu. When pressing the space bar to insert, tiles are randomly assigned from the pool of selected.
+
+-----------
+Tile flags:
+
+P = Sets all currently selected tiles to passable
+L = Sets all currently selected tiles to passable on the left side
+T = Sets all currently selected tiles to passable on the top
+R = Sets all currently selected tiles to passable on the right side
+B = Sets all currently selected tiles to passable on the bottom
+D = Sets all currently selected tiles to damage (Default value of 1)
+S = Sets all currently selected tiles to slow (Default value of 1)
+
+NOTE: To alter the tile flags more directly, including the ability to assign higher damage and slow values, click the menu along the bottom, while your tiles are selected. You will be presented with a menu with a field for each item, shown in the same order as above.
+
+A = Copies the currently listed tile flags to all tiles with the same image. Use this function carefully, and only with one tile selected at a time.
+
+----------
+The mouse:
+
+Left mouse button = Select tiles from the main window, or from the tile menu along the right. Holding down ctrl selects multiple tiles in the main editor window, shift selects multiple tiles in the tile menu.
+
+NOTES: Hold down Shift while clicking to select all tiles between the last selected tile, and the tile currently being clicked.
+
+Right mouse button = De-select tiles in the main window.
+
+Middle mouse button = Scroll the map, the further away from center, the faster the map scrolls
+
+NOTES: Hold down del while clicking the left mouse button to delete characters from the map.  The player character must be placed on the map before all other characters.
+
+----------------------------
+Adding Monsters and objects:
+
+General step by step:
+
+This is not for those with weak constitutions, the author sometimes got lost when adding characters and objects. No guarantee is made that you will be able to use any features beyond what the game already does. There are some flags and data that look like they might be very useful, but they may or may not be fully functional, and only an inspection of the source code will reveal the details.
+
+You will need a set of sprites. The sprite image file can be created in any image manipulation program you like, and should be in ".bmp" format. (The original sprites were created in Gimp.)
+
+Each frame should be separated by one pixel. Look at one of the existing sprite files to see how it is setup.
+
+Next, Copy an existing monster file to a new file. The name should be something like:
+
+mynewmonster.data
+
+Then edit this file using the "chared.py" utility. (You will need to have
+python installed with Tk support to do this.)
+
+Here is a quick rundown of the fields in chared:
+
+Filename             -- The current file you are working on. Enter a new filename and press enter to load.
+
+Spritedata           -- The information specific to the sprite file, width of tiles, first tile to load, color key, and the total number of tiles to be loaded.
+
+Spritefile           -- The file to load the sprite image data from.
+
+SoundTag             -- Used by the game to determine which sounds to play for which events.
+
+BoundingBoxOfset     -- Adjustments to the bounding box.
+
+AnimationFrameList   -- A list of animation lists
+
+AnimationIndexLIst   -- An index into the list of animation lists
+
+AIFlags              -- AI flags, see source code in "game_entities.py" in the main game folder for details.
+
+FireOffsetStanding   -- Where a bullet should originate from. standing character (All)
+
+FireOffsetKneeling   -- Where a bullet should originate, player only.
+
+Flags                -- Flags, see sourcecode for details.
+
+
+Finally, when adding an object or monster, you must add the object's filename to the "default.charlist", and you must also add the object's sound entries to the "entsndlist.data" file. Both files are python pickled files. This means to edit them you would do something like:
+
+# python               
+Python 2.3.3 (#1, Feb 19 2004, 03:54:07) 
+[GCC 3.3.2 20031218 (Gentoo Linux 3.3.2-r5, propolice-3.3-7)] on linux2
+Type "help", "copyright", "credits" or "license" for more information.
+>>> import pickle 
+>>> f = file("entsndlist.data", "r")
+>>> mylist1 = pickle.load(f)
+>>> mylist2 = pickle.load(f)
+>>> mylist3 = pickle.load(f)
+>>> mylist4 = pickle.load(f)
+>>> mylist5 = pickle.load(f)
+>>> f.close()
+>>> mylist1
+4
+>>> mylist1 = 5
+>>> mylist2
+['char1', ('char-bang.wav', 'char-ow.wav', None, 'char-die.wav')]
+>>> mylist3
+['blob', (None, 'blob-grubub.wav', None, 'blob-die.wav')]
+>>> mylist4
+['rockmonster', (None, 'rock-ow.wav', None, 'rock-die.wav')]
+>>> mylist5
+['powerup', (None, None, None, 'powerup.wav')]
+>>> mylist6 = ['water', (None, None, None, None)]
+>>> f = file("entsndlist.data", 'w')
+>>> pickle.dump(mylist1, f)
+>>> pickle.dump(mylist2, f)
+>>> pickle.dump(mylist3, f)
+>>> pickle.dump(mylist4, f)
+>>> pickle.dump(mylist5, f)
+>>> pickle.dump(mylist6, f)
+>>> f.close()
+
+(Entries in the sound list that contain "None" will be ignored during the game)
+
+-----------------
+Additional Notes:
+
+When inserting an "End LVL" tile, you will be prompted with a pop-up box for the name of the next map to load.
+
+To allow the player to jump up "through" platforms, but still land on them, set the top, left, and right sides to passable. The same is true of walls, you must set the top and bottom of wall tiles to passable to prevent the player from "standing" on the edges of tiles in the center of a wall.
+
+To edit the various data like the song to play during the level, you will need to use the "maploadtool.py" script in the main game directory.
+
+To edit scene files (The paged "cut" scenes), use "scnloadtool.py".
+
+
+License:
+------------------------------
+
+All data files related to "Adventures on Planet Zephulor" 
+including data file editors, scripts and data files are released under 
+the GNU General Public License. Please see "COPYING.txt" for details.
+
+All artwork and sound licensed under the Creative Commons 
+Attribution-NonCommercial-ShareAlike License. See the file 
+"COPYING-ART-SOUND.txt" for details.
+
+------------------------------
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
