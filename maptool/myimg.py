@@ -47,9 +47,9 @@ def loadimage(filename, colorkey=None):
     # Try to load it
     try:
         image = pygame.image.load(fullname)
-    except pygame.error, message:
-        print 'Cannot load image:', fullname
-        raise SystemExit, message
+    except pygame.error as message:
+        print('Cannot load image:', fullname)
+        raise SystemExit(message)
 
     image = image.convert()
 

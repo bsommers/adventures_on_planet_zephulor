@@ -156,7 +156,7 @@ class base_entity:
  
 
         else:
-            print "Error loading file: " + `filename` + "!"
+            print("Error loading file: " + repr(filename) + "!")
 
     def load(self, filename):
         """Load a sprite file and populate data from said sprite file, cannot be used outside of init function"""
@@ -169,7 +169,7 @@ class base_entity:
 
             f = file(fullname, 'r')
         except:
-            print "Error loading " + `fullname` + "."
+            print("Error loading " + repr(fullname) + ".")
             return None
 
         # Record the name of the character data file
@@ -313,12 +313,12 @@ class base_entity:
     def dodamage(self):
         """Tally and resolve damage"""
 
-        print "Damaged."
+        print("Damaged.")
 
     def setslow(self):
         """Set a slowdown rate for char"""
 
-        print "Slowed."
+        print("Slowed.")
 
     def update(self):
         """Update maprect, screenrect, boundrect"""

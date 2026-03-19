@@ -65,13 +65,13 @@ except:
 
 if not os.access(config.confdir, os.F_OK):
     os.mkdir(config.confdir)
-    os.chmod(config.confdir, 0700)
+    os.chmod(config.confdir, 0o700)
 
 if not os.access(config.confdir, os.W_OK) or not os.access(config.confdir, os.X_OK) or not os.access(config.confdir, os.R_OK):
-    print "The configuration directory:\n"
-    print config.confdir
-    print "\ndoes not appear to have the correct permissions,"
-    print "please verify that you have read, write and execute permissions for that directory."
+    print("The configuration directory:\n")
+    print(config.confdir)
+    print("\ndoes not appear to have the correct permissions,")
+    print("please verify that you have read, write and execute permissions for that directory.")
 
 # Load the configuration data -- This is the only location where we specified the config filename
 config.load('main.cfg')
@@ -80,12 +80,12 @@ pygame.init()
 
 # Check to see whether some modules that could cause problems initialized properly
 if not pygame.font.get_init(): 
-    print "Error, font init failed, game may not run properly"
+    print("Error, font init failed, game may not run properly")
 if not pygame.mixer.get_init(): 
-    print "Error initializing sound system. Sound disabled."
-    print "If your sound card is properly configured and works in other applications,"
-    print "please email: bugs@hollowworks.com with the details of this error message,"
-    print "and your system specifications (Operating system, sound card, drivers, etc...)"
+    print("Error initializing sound system. Sound disabled.")
+    print("If your sound card is properly configured and works in other applications,")
+    print("please email: bugs@hollowworks.com with the details of this error message,")
+    print("and your system specifications (Operating system, sound card, drivers, etc...)")
     config.nomusic = 1
     config.nosfx = 1
 
@@ -93,39 +93,39 @@ if not pygame.mixer.get_init():
 for item in sys.argv:
     # Code for the following two items contributed by Andy Meier -- Added 2004.10.07
     if item in ("--help", "-h"):
-        print "Usage: zephulor.py [OPTIONS]"
-        print "Adventures on Planet Zephulor -- a side scrolling jump and shoot game."
-        print
-        print "Options:"
-        print "  -h, --help             output this help page and exit"
-        print "  -v, --version          output version information and exit"
-        print "      --no-sound         disable audio"
-        print "      --no-parallax      disable parallax scrolling"
-        print "      --speed=X          adjust frame delay (Game speed)"
-        print "                         default speed is 20 ticks"
-        print "                         speed 0 runs the game at the maximum rate"
-        print "      --level=FILENAME   start game at the specified level"
-        print
-        print "Report bugs to <bugs@hollowworks.com>."
+        print("Usage: zephulor.py [OPTIONS]")
+        print("Adventures on Planet Zephulor -- a side scrolling jump and shoot game.")
+        print()
+        print("Options:")
+        print("  -h, --help             output this help page and exit")
+        print("  -v, --version          output version information and exit")
+        print("      --no-sound         disable audio")
+        print("      --no-parallax      disable parallax scrolling")
+        print("      --speed=X          adjust frame delay (Game speed)")
+        print("                         default speed is 20 ticks")
+        print("                         speed 0 runs the game at the maximum rate")
+        print("      --level=FILENAME   start game at the specified level")
+        print()
+        print("Report bugs to <bugs@hollowworks.com>.")
         sys.exit()
     elif item in ("--version", "-v"):
-        print "Adventures on Planet Zephulor 2004.10.23"
-        print "Written by Aaron Hachez."
-        print "With contributions by Andy Meier"
-        print
-        print "Copyright 2004 (C) Aaron Hachez."
-        print "This is free software; see the source for copying conditions.  There is NO"
-        print "warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+        print("Adventures on Planet Zephulor 2004.10.23")
+        print("Written by Aaron Hachez.")
+        print("With contributions by Andy Meier")
+        print()
+        print("Copyright 2004 (C) Aaron Hachez.")
+        print("This is free software; see the source for copying conditions.  There is NO")
+        print("warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.")
         sys.exit()
     elif item == "--no-sound":
         config.nomusic = 1
         config.nosfx = 1
     elif item == "--no-parallax":
         config.noparallax = 1
-    elif string.find(item, "--speed=") > -1:
+    elif "--speed=" in item:
         array = string.split(item, "=")
         config.gamespeed = string.atoi(array[1])
-    elif string.find(item, "--level=") > -1:
+    elif "--level=" in item:
         # If specified, change starting level to user specified
         array = string.split(item, "=")
         startlevel = array[1]
@@ -190,7 +190,7 @@ def savegame(map, filename):
 
         f.close()
     except:
-        print "There was an error saving game to file:", filename
+        print("There was an error saving game to file:", filename)
 
 def prefetchload(filename):
     """Fetch the map name for the saved game to be used"""
@@ -202,7 +202,7 @@ def prefetchload(filename):
     try:
         f = file(filename, "r")
     except:
-        print "Unable to open file for map name prefetch:", filename
+        print("Unable to open file for map name prefetch:", filename)
         return(None)
 
     mapname = cPickle.load(f)
@@ -218,7 +218,7 @@ def loadgame(map, filename):
     try:
         f = file(filename, "r")
     except:
-        print "There was an error loading game from file:", filename
+        print("There was an error loading game from file:", filename)
         return(None)
 
     mapfile = cPickle.load(f)
@@ -281,7 +281,7 @@ def cutscene(scenefile, screen, wait=0):
         # Open the scene file and read it in
         f = file(scenefile, 'r')
     except:
-        print "Unable to open scene file: ", scenefile
+        print("Unable to open scene file: ", scenefile)
         return(0);
 
     # Get the number of entries in the scene file

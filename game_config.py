@@ -41,7 +41,7 @@
 
 
 from pygame.locals import *
-import cPickle, os
+import pickle, os
 
 class config_base:
 
@@ -91,17 +91,17 @@ class config_base:
         try:
             f = file(configfile, 'r')
         except:
-            print "Unable to load config file for read, using default values"
+            print("Unable to load config file for read, using default values")
             self.firstrun = 1
             return(0)
 
         # Load config data
-        self.screenwidth = cPickle.load(f)
-        self.screenheight = cPickle.load(f)
-        self.musicvol = cPickle.load(f)
-        self.soundvol = cPickle.load(f)
-        self.fullscreen = cPickle.load(f)
-        self.keymap = cPickle.load(f)
+        self.screenwidth = pickle.load(f)
+        self.screenheight = pickle.load(f)
+        self.musicvol = pickle.load(f)
+        self.soundvol = pickle.load(f)
+        self.fullscreen = pickle.load(f)
+        self.keymap = pickle.load(f)
 
         f.close()
 
@@ -111,20 +111,20 @@ class config_base:
         if self.configfile:
             configfile = self.configfile
         else:
-            print "Error, no config filename specified"
+            print("Error, no config filename specified")
 
         try:
             f = file(configfile, 'w')
         except:
-            print "Unable to open config file for write."
+            print("Unable to open config file for write.")
             return(0)
 
-        cPickle.dump(self.screenwidth, f)
-        cPickle.dump(self.screenheight, f)
-        cPickle.dump(self.musicvol, f)
-        cPickle.dump(self.soundvol, f)
-        cPickle.dump(self.fullscreen, f)
-        cPickle.dump(self.keymap, f)
+        pickle.dump(self.screenwidth, f)
+        pickle.dump(self.screenheight, f)
+        pickle.dump(self.musicvol, f)
+        pickle.dump(self.soundvol, f)
+        pickle.dump(self.fullscreen, f)
+        pickle.dump(self.keymap, f)
 
         f.close()
 

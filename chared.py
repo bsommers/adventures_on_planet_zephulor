@@ -39,8 +39,8 @@
    the included file LGPL for details 
 """
 
-from Tkinter import *
-import cPickle, sys
+from tkinter import *
+import pickle, sys
 
 class Application(Frame):
     def __init__(self, master=None):
@@ -59,8 +59,8 @@ class Application(Frame):
         self.OKAY.pack({"side": "left"})
 
     def gettext(self):
-        print self.TEXT.get()
-        print "Done"
+        print(self.TEXT.get())
+        print("Done")
 
 class App(Frame):
 
@@ -90,7 +90,7 @@ class App(Frame):
 
         for i in range(self.charsize):
             self.data.append(StringVar())
-            self.data[i].set(`i`)
+            self.data[i].set(repr(i))
 
             self.entrythingy.append(Entry())
             self.entrythingy[i].pack(expand=1, fill='x')
@@ -121,7 +121,7 @@ class App(Frame):
         
         filename = self.filename.get()
 
-        print "Saving file...", filename
+        print("Saving file...", filename)
 
         f = file(filename, 'w')
 
@@ -129,14 +129,14 @@ class App(Frame):
             tmpvar = self.data[i].get()
 
             if i == 1 or i == 2:
-                cPickle.dump(tmpvar, f)
+                pickle.dump(tmpvar, f)
             else:
                 writevar = eval(tmpvar)
-                cPickle.dump(writevar, f)
+                pickle.dump(writevar, f)
 
         f.close()
 
-        print "Done."
+        print("Done.")
 
 #        self.initial_focus = None
 #        self.destroy()
@@ -144,32 +144,32 @@ class App(Frame):
     def loadfile(self, event):
         filename = self.filename.get()
 
-        print "Loading file...", filename
+        print("Loading file...", filename)
 
         f = file(filename,'r')
         
         for i in range(self.charsize):
-            tmpvar = cPickle.load(f)
+            tmpvar = pickle.load(f)
             self.data[i].set(tmpvar)
 
         f.close()
         
-        print "Done."
+        print("Done.")
 
     def load(self, filename):
 
-        print "Loading file...", filename
+        print("Loading file...", filename)
 
         f = file(filename,'r')
         
         for i in range(self.charsize):
-            tmpvar = cPickle.load(f)
+            tmpvar = pickle.load(f)
             self.data[i].set(tmpvar)
 
         f.close()
         
         self.filename.set(filename)
-        print "Done."
+        print("Done.")
 
 
 myapp = App()

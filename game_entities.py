@@ -39,7 +39,7 @@
 
 import myimg
 import pygame
-import cPickle
+import pickle
 import os
 import game_projectiles
 import game_hud
@@ -284,7 +284,7 @@ class base_entity:
 
             self.state['right'] = 1
         else:
-            print "Error loading file: " + `filename` + "!"
+            print("Error loading file: " + repr(filename) + "!")
 
     def load(self, filename):
         """Load a sprite file and populate data from said sprite file, cannot be used outside of init function"""
@@ -910,44 +910,45 @@ class char(base_entity):
 
         # Try to load the sprite file, and catch any exceptions
         try:
-
-            f = file(fullname, 'r')
+            # FIXED: Use open() with 'rb' for Python 3 and pickle compatibility
+            f = open(fullname, 'rb')
         except:
-            print "Error loading " + `fullname` + "."
+            print("Error loading " + repr(fullname) + ".")
             return None
 
         # Record the name of the character data file
         self.myfile = filename
 
+        # TODO: Added encoding='latin1' to all pickle.load calls for Python 2 data compatibility
         # Get the image file attributes (numtiles=0, colorkey=-1, tilewidth=32, tileheight=32, top=0, left=0, bottom=0, right=0)
-        self.imageattrib = cPickle.load(f)
+        self.imageattrib = pickle.load(f, encoding='latin1')
 
         # Get the name of the image file (The second thing in the character file)
-        self.image = cPickle.load(f)
+        self.image = pickle.load(f, encoding='latin1')
         
         # Get the char name, used to get the soundid from the sound system
-        self.name = cPickle.load(f)
+        self.name = pickle.load(f, encoding='latin1')
 
         # Get the entity bounding box offset
-        self.boundoffset = cPickle.load(f)
+        self.boundoffset = pickle.load(f, encoding='latin1')
 
         # Get the animation cel frame list
-        self.cel_list = cPickle.load(f)
+        self.cel_list = pickle.load(f, encoding='latin1')
 
         # Get the animation index list
-        animindexlist = cPickle.load(f)
+        animindexlist = pickle.load(f, encoding='latin1')
 
         # Get the ai flags
-        self.aiflags = cPickle.load(f)
+        self.aiflags = pickle.load(f, encoding='latin1')
        
         # Get the prjectile offset 
-        self.bulletxyoff = cPickle.load(f)
+        self.bulletxyoff = pickle.load(f, encoding='latin1')
 
         # Get the projectile offset for knealing char
-        self.bulletkneelxyoff = cPickle.load(f)
+        self.bulletkneelxyoff = pickle.load(f, encoding='latin1')
 
         # Get the data for speed, chasereact distance, etc.
-        dataflags = cPickle.load(f)
+        dataflags = pickle.load(f, encoding='latin1')
 
         f.close()
 
@@ -1056,7 +1057,7 @@ class char(base_entity):
         # Whether or not the char is inanimate
         self.inanimate = dataflags['inanimate']
 
-        if dataflags.has_key('boss'):
+        if 'boss' in dataflags:
             # Whether or not this is a level boss, i.e. must be killed before exiting the level
             self.boss = dataflags['boss']
         
@@ -1291,44 +1292,44 @@ class player(base_entity):
 
         # Try to load the sprite file, and catch any exceptions
         try:
-
-            f = file(fullname, 'r')
+            f = open(fullname, 'rb')
         except:
-            print "Error loading " + `fullname` + "."
+            print("Error loading " + repr(fullname) + ".")
             return None
 
         # Record the name of the character data file
         self.myfile = filename
 
+        # TODO: Added encoding='latin1' to all pickle.load calls for Python 2 data compatibility
         # Get the image file attributes (numtiles=0, colorkey=-1, tilewidth=32, tileheight=32, top=0, left=0, bottom=0, right=0)
-        self.imageattrib = cPickle.load(f)
+        self.imageattrib = pickle.load(f, encoding='latin1')
 
         # Get the name of the image file (The second thing in the character file)
-        self.image = cPickle.load(f)
+        self.image = pickle.load(f, encoding='latin1')
         
         # Get the char name, used to get the soundid from the sound system
-        self.name = cPickle.load(f)
+        self.name = pickle.load(f, encoding='latin1')
 
         # Get the entity bounding box offset
-        self.boundoffset = cPickle.load(f)
+        self.boundoffset = pickle.load(f, encoding='latin1')
 
         # Get the animation cel frame list
-        self.cel_list = cPickle.load(f)
+        self.cel_list = pickle.load(f, encoding='latin1')
 
         # Get the animation index list
-        animindexlist = cPickle.load(f)
+        animindexlist = pickle.load(f, encoding='latin1')
 
         # Get the ai flags
-        self.aiflags = cPickle.load(f)
+        self.aiflags = pickle.load(f, encoding='latin1')
        
         # Get the prjectile offset 
-        self.bulletxyoff = cPickle.load(f)
+        self.bulletxyoff = pickle.load(f, encoding='latin1')
 
         # Get the projectile offset for knealing char
-        self.bulletkneelxyoff = cPickle.load(f)
+        self.bulletkneelxyoff = pickle.load(f, encoding='latin1')
 
         # Get the data for hitpoints, speed, etc.
-        dataflags = cPickle.load(f)
+        dataflags = pickle.load(f, encoding='latin1')
 
         f.close()
 

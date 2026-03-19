@@ -51,8 +51,8 @@ from hud import *
 from keymap import *
 from myimg import *
 
-if not pygame.font: print 'Warning, fonts disabled'
-if not pygame.mixer: print 'Warning, sound disabled'
+if not pygame.font: print('Warning, fonts disabled')
+if not pygame.mixer: print('Warning, sound disabled')
 
 screenwidth = 800
 screenheight = 600
@@ -153,9 +153,9 @@ def main():
     elif len(sys.argv) == 2:
         filename = sys.argv[1]
     else:
-        print "Usage: \n"
-        print "Create new: maptool create <filename> <tilefile> <number of tiles wide> <num tiles heigh> <bgimgtag> <musicfile>" 
-        print "Load pre-existng: maptool <filename>" 
+        print("Usage: \n")
+        print("Create new: maptool create <filename> <tilefile> <number of tiles wide> <num tiles heigh> <bgimgtag> <musicfile>") 
+        print("Load pre-existng: maptool <filename>") 
         sys.exit()
 
     # Load map 
@@ -164,7 +164,7 @@ def main():
     if map1.musicfile == None:
         map1.musicfile = musicfile
 
-    print map1.musicfile
+    print(map1.musicfile)
 
     # Initialize tile menu
     tilemenu = tilemenu_base(viewrect=[650, 10, 790, 590], wh=(32, 32))
@@ -216,10 +216,10 @@ def main():
                 if event.key == K_ESCAPE:
                     quit = 1
                 if event.key == K_F1:
-                    domenu.statustext = "Saving " + `map1.mapfile` + "..."
+                    domenu.statustext = "Saving " + repr(map1.mapfile) + "..."
                     map1.savedata()
                 if event.key == K_F5:
-                    domenu.statustext = "Loading " + `map1.mapfile` + "..."
+                    domenu.statustext = "Loading " + repr(map1.mapfile) + "..."
                     map1.loaddata()
                 if event.key == K_LSHIFT or event.key == K_RSHIFT:
                     shiftflag = 1
@@ -441,7 +441,7 @@ def main():
 
         # Get status text for domenu
         domenu.statustext = map1.status
-        domenu.mapinfotext = "Map position: " + `map1.viewport` + " - " + `len(map1.selected)` + " map tiles selected."
+        domenu.mapinfotext = "Map position: " + repr(map1.viewport) + " - " + repr(len(map1.selected)) + " map tiles selected."
         
         # Figure out what the attributes for the selected map tile are
         domenu.parseattributes(map1.selattrib)

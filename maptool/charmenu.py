@@ -132,7 +132,7 @@ class charmenu_base:
             # Open file for write
             f = file(fullname, 'r')
         except:
-            self.status = "Error opening file " + `filename` + " for read."
+            self.status = "Error opening file " + repr(filename) + " for read."
             return None
 
         # Now pickle the data
@@ -170,7 +170,7 @@ class charmenu_base:
             # Open file for read
             f = file(fullname, 'r')
         except:
-            self.status = "Error opening file " + `filename` + " for read."
+            self.status = "Error opening file " + repr(filename) + " for read."
             return
 
         # Get the image file attributes (numtiles=0, colorkey=-1, tilewidth=32, tileheight=32, top=0, left=0, bottom=0, right=0)

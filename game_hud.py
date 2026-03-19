@@ -77,11 +77,12 @@ class hud:
     def __init__(self):
         pass
 
-    def load(self, heartfile, (hx, hy), bulletfile, (bx,by), eheartfile, (ehx,ehy), (sx,sy)):
+    def load(self, heartfile, xxx_todo_changeme, bulletfile, xxx_todo_changeme1, eheartfile, xxx_todo_changeme2, xxx_todo_changeme3):
         """Load the image file for the hearts (life) and for bullet (power)"""
-
-        # The text for the score
-        # Setup default
+        (hx, hy) = xxx_todo_changeme
+        (bx,by) = xxx_todo_changeme1
+        (ehx,ehy) = xxx_todo_changeme2
+        (sx,sy) = xxx_todo_changeme3
         newtxt = "Score: 000 "
         text = self.font.render(newtxt, 1, (210, 210, 210))
         # Get size to create surface
@@ -119,7 +120,7 @@ class hud:
         self.hlvl = hlvl
         self.blvl = blvl
 
-        newtxt = "Score: " + `self.pscore`
+        newtxt = "Score: " + repr(self.pscore)
 
         self.scoreimage.fill((200, 0, 0))
 

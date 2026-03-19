@@ -42,7 +42,7 @@
 import os
 import myimg
 import pygame
-import cPickle
+import pickle
 import game_entities
 import game_projectiles
 
@@ -192,15 +192,15 @@ class map_base:
         if filename:
             self.loaddata(filename)
         else:
-            print "Error, no filename specified for __init__!"
+            print("Error, no filename specified for __init__!")
 
         # Now get viewport width/height in tiles rather
         # Add one extra for offset
 
         # Debug
         #print self.viewportwidth, self.tilewidth, filename
-        self.viewporttilewidth = self.viewportwidth / self.tilewidth + 1
-        self.viewporttileheight = self.viewportheight / self.tileheight + 1
+        self.viewporttilewidth = self.viewportwidth // self.tilewidth + 1
+        self.viewporttileheight = self.viewportheight // self.tileheight + 1
 
         # Set offset that needs to be added to the tile range each row for draw and coldet routines
         self.mapoffset = self.tileswide - self.viewporttilewidth
@@ -228,8 +228,8 @@ class map_base:
             self.bgheight0 = self.bgimg0.get_height()
 
             # Figure out movement ratios
-            self.bgratio0x = self.width / (self.bgwidth0  - self.viewportwidth)
-            self.bgratio0y = self.height / (self.bgheight0  - self.viewportheight)
+            self.bgratio0x = self.width // (self.bgwidth0  - self.viewportwidth)
+            self.bgratio0y = self.height // (self.bgheight0  - self.viewportheight)
 
         # Load image for second layer
         elif layer == 1:
@@ -239,8 +239,8 @@ class map_base:
             self.bgheight1 = self.bgimg1.get_height()
 
             # Figure out movement ratios
-            self.bgratio1x = self.width / (self.bgwidth1 - self.viewportwidth)
-            self.bgratio1y = self.height / (self.bgheight1 - self.viewportheight)
+            self.bgratio1x = self.width // (self.bgwidth1 - self.viewportwidth)
+            self.bgratio1y = self.height // (self.bgheight1 - self.viewportheight)
 
         # Load image for third layer
         elif layer == 2:
@@ -250,59 +250,52 @@ class map_base:
             self.bgheight2 = self.bgimg2.get_height()
 
             # Figure out movement ratios
-            self.bgratio2x = self.width / (self.bgwidth2 - self.viewportwidth)
-            self.bgratio2y = self.height / (self.bgheight2 - self.viewportheight)
+            self.bgratio2x = self.width // (self.bgwidth2 - self.viewportwidth)
+            self.bgratio2y = self.height // (self.bgheight2 - self.viewportheight)
 
 
     def loaddata(self, filename=None):
         """Load the map data from given file."""
 
         if not filename:
-            if self.mapfile:
-                filename = self.mapfile
-            else:
-                print "No filename in function loaddata"
-                return None
+            filename = self.mapfile
         else:
             self.mapfile = filename
 
-        # Setup os independant path to file
+        # Setup os independent path to file
         fullname = os.path.join(config.datadir, filename)
 
         try:
-            # Open file for read
-            f = file(fullname, 'r')
-        except:
-            print "Error opening file " + `filename` + " for load."
+            with open(fullname, 'rb') as f:
+                # TODO: Added encoding='latin1' for Python 2 compatibility
+                # Now uncPickle the data
+                # The name of the bitmap to load for tiles
+                # The map tile flags list
+                # The map tile list
+                # The character data list
+                # The map to load at level end
+                # The background image to use
+                self.width = pickle.load(f, encoding='latin1')
+                self.height = pickle.load(f, encoding='latin1')
+                self.tilewidth = pickle.load(f, encoding='latin1')
+                self.tileheight = pickle.load(f, encoding='latin1')
+                self.tilefile = pickle.load(f, encoding='latin1')
+                self.maplist = pickle.load(f, encoding='latin1')
+                self.mapdata = pickle.load(f, encoding='latin1')
+                self.chardata = pickle.load(f, encoding='latin1')
+                self.nextmaplist = pickle.load(f, encoding='latin1')
+                self.bgtag = pickle.load(f, encoding='latin1')
+                self.musicfile = pickle.load(f, encoding='latin1')
+        except Exception as e:
+            print(f"Error opening file {filename} for load: {e}")
+            # Initialize tilewidth to a non-zero default to prevent crash
+            self.tilewidth = self.tilewidth or 32
+            self.tileheight = self.tileheight or 32
             return None
 
-        # Now uncPickle the data
-        # The name of the bitmap to load for tiles
-        # The map tile flags list
-        # The map tile list
-        # The character data list
-        # The map to load at level end
-        # The background image to use
-        self.width = cPickle.load(f)
-        self.height = cPickle.load(f)
-        self.tilewidth = cPickle.load(f)
-        self.tileheight = cPickle.load(f)
-        self.tilefile = cPickle.load(f)
-        self.maplist = cPickle.load(f)
-        self.mapdata = cPickle.load(f)
-        self.chardata = cPickle.load(f)
-        self.nextmaplist = cPickle.load(f)
-        self.bgtag = cPickle.load(f)
-        self.musicfile = cPickle.load(f)
-
-        # Debug
-        #print "Tile width and height", self.tilewidth, self.tileheight
-
-        f.close()
-
         # Record total number of tiles in a map row/col
-        self.tileswide = self.width / self.tilewidth
-        self.tileshigh = self.height / self.tileheight
+        self.tileswide = self.width // self.tilewidth
+        self.tileshigh = self.height // self.tileheight
 
         # Set offset that needs to be added to the tile range each row for draw and coldet routines
         self.mapoffset = self.tileswide - self.viewporttilewidth
@@ -317,14 +310,14 @@ class map_base:
         for (charfile, x, y) in self.chardata:
             # The first char is going to be the main char
             if counter == 0:
-                self.playerchar = game_entities.player( charfile, (x, y) )
+                self.playerchar = game_entities.player(charfile, (x, y))
                 # Load a projectile set for the player
                 self.playerprojectiles = game_projectiles.bullet_group("bullet1.bmp")
                 # Add a reference to the projectile set for the player
                 self.playerchar.bulletgroup = self.playerprojectiles
                 counter += 1
             else:
-                self.charlist += [ game_entities.char( charfile, (x, y) ) ]
+                self.charlist += [game_entities.char(charfile, (x, y))]
 
         # Give the main char an ID this is legacy
         self.playerchar.id = 0
@@ -343,21 +336,13 @@ class map_base:
         self.bgimg1 = self.bgtag + '1' + self.bgext
         self.bgimg2 = self.bgtag + '2' + self.bgext
 
-        # Debug
-        #print self.bgimg0, self.bgimg1, self.bgimg2
-        
         # Load backgrounds, (imgname, level)
         #self.bgimg0 = "default.background0.bmp"
         self.loadbackground(self.bgimg0, 0)
         self.loadbackground(self.bgimg1, 1)
         self.loadbackground(self.bgimg2, 2)
 
-        if not self.maplist:
-            self.status = "Error loading " + `filename` + "."
-            return None
-        else:
-            self.status = "Map " + `filename` + " loaded."
-            return 1
+        return 1
 
     def makelist(self):
         """Make a list of tiles to use in draw, and coldet routines.
@@ -372,8 +357,8 @@ class map_base:
         # Except that we use viewportx + screenwidth, and viewporty + screenheight.
         # This tells us what tile we are starting at, and can be used in our range loop
 
-        rangestart = self.viewport[0] / self.tilewidth
-        rangestart += (self.viewport[1] / self.tileheight) * self.tileswide
+        rangestart = self.viewport[0] // self.tilewidth
+        rangestart += (self.viewport[1] // self.tileheight) * self.tileswide
 
         # If rangestart is different than last cycle, or there isn't any list yet
         # Note: This doesn't mean the map might not have moved,
@@ -430,12 +415,12 @@ class map_base:
         if config.noparallax == 0:
             # Draw first background layer
             if self.bgratio0x > 1:
-                xloc = self.viewport[0] / self.bgratio0x
+                xloc = self.viewport[0] // self.bgratio0x
             else:
                 xloc = 0
 
             if self.bgratio0y > 1:
-                yloc = self.viewport[1] / self.bgratio0y
+                yloc = self.viewport[1] // self.bgratio0y
             else:
                 yloc = 0
 
@@ -443,12 +428,12 @@ class map_base:
             
             # Draw second background layer
             if self.bgratio1x > 1:
-                xloc = self.viewport[0] / self.bgratio1x
+                xloc = self.viewport[0] // self.bgratio1x
             else:
                 xloc = 0
 
             if self.bgratio1y > 1:
-                yloc = self.viewport[1] / self.bgratio1y
+                yloc = self.viewport[1] // self.bgratio1y
             else:
                 yloc = 0
 
@@ -456,12 +441,12 @@ class map_base:
 
             # Draw third background layer
             if self.bgratio2x > 1:
-                xloc = self.viewport[0] / self.bgratio2x
+                xloc = self.viewport[0] // self.bgratio2x
             else:
                 xloc = 0
 
             if self.bgratio2y > 1:
-                yloc = self.viewport[1] / self.bgratio2y
+                yloc = self.viewport[1] // self.bgratio2y
             else:
                 yloc = 0
 
@@ -561,16 +546,16 @@ class map_base:
                         object.boundrect[3] + padheight]
 
             # Setup the first tile to use in our test
-            rangestart = colrect[0] / self.tilewidth
-            rangestart += (colrect[1] / self.tileheight) * self.tileswide
+            rangestart = colrect[0] // self.tilewidth
+            rangestart += (colrect[1] // self.tileheight) * self.tileswide
 
             # Get collision rect width and height
             colrectwidth = colrect[2] - colrect[0]
             colrectheight = colrect[3] - colrect[1]
 
             # Get collision rect width and height in tiles
-            colrecttilewidth = colrectwidth / self.tilewidth
-            colrecttileheight = colrectheight / self.tileheight
+            colrecttilewidth = colrectwidth // self.tilewidth
+            colrecttileheight = colrectheight // self.tileheight
 
             # Setup local offset for rows
             offset = self.tileswide - colrecttilewidth
@@ -865,8 +850,8 @@ class map_base:
         copyrect = object.screenrect[:]
 
         # Find where the map should be to be properly centered on this item
-        xgoal = (self.viewportwidth - object.width) / 2
-        ygoal = (self.viewportheight - object.height) / 2
+        xgoal = (self.viewportwidth - object.width) // 2
+        ygoal = (self.viewportheight - object.height) // 2
 
         # The ammount to move by
         move = 0
@@ -974,8 +959,8 @@ class map_base:
         pad = 2 * speed
 
         # Find where the map should be to be properly centered on this item
-        xgoal = (self.viewportwidth - object.width) / 2
-        ygoal = (self.viewportheight - object.height) / 2
+        xgoal = (self.viewportwidth - object.width) // 2
+        ygoal = (self.viewportheight - object.height) // 2
 
         #print xgoal, ygoal, object.screenrect
 

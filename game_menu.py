@@ -86,9 +86,9 @@ class menu_item:
 
         self.binding = binding
 
-    def getclick(self, (mousex, mousey)):
+    def getclick(self, xxx_todo_changeme):
         """Check whether or not this item got a mouse click"""
-
+        (mousex, mousey) = xxx_todo_changeme
         if mousex < self.rect[0]:
             return(0)
         elif mousex > self.rect[2]:
@@ -209,9 +209,9 @@ class menu_item_slider(menu_item):
 
         self.binding = binding
 
-    def getclick(self, (mousex, mousey)):
+    def getclick(self, xxx_todo_changeme1):
         """Check whether or not this item got a mouse click"""
-
+        (mousex, mousey) = xxx_todo_changeme1
         if mousex < self.rect[0]:
             return(0)
         elif mousex > self.rect[2]:
@@ -370,9 +370,9 @@ class menu_base:
         y2 = y1 + self.itemheight
         self.items[self.soundlevel].append(menu_item(x1, y1, x2, y2, "Back", binding=1))
 
-    def additem(self, level, (y1, height), text, binding):
+    def additem(self, level, xxx_todo_changeme2, text, binding):
         """Add an item to the item list at level with binding"""
-
+        (y1, height) = xxx_todo_changeme2
         x1 = self.rect[0]
         x2 = self.rect[2]
         y2 = y1 + height
@@ -392,9 +392,9 @@ class menu_base:
             if item.waiting:
                 item.getinput(key)
 
-    def getclick(self, (mousex, mousey)):
+    def getclick(self, xxx_todo_changeme3):
         """Find out whether one of the items got clicked"""
-
+        (mousex, mousey) = xxx_todo_changeme3
         for item in self.items[self.menulevel]:
             gotclick = item.getclick((mousex, mousey))
 

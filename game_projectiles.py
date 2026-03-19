@@ -224,9 +224,11 @@ class bullet_group:
 
         self.bulletimage = myimg.loadimage(filename, colorkey=-1)
 
-    def add(self, (x, y), (x2, y2), (xvel, yvel), dodamage=1):
+    def add(self, xxx_todo_changeme, xxx_todo_changeme1, xxx_todo_changeme2, dodamage=1):
         """Add a bullet to the list"""
-
+        (x, y) = xxx_todo_changeme
+        (x2, y2) = xxx_todo_changeme1
+        (xvel, yvel) = xxx_todo_changeme2
         self.bulletlist.append( base_bullet( (x, y), (x2, y2), (xvel, yvel), damage=dodamage ) )
 
     def delete(self, bullet):

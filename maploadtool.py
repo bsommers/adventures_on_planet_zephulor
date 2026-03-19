@@ -39,7 +39,7 @@
    the included file LGPL for details 
 """
 
-import cPickle, sys, string
+import pickle, sys, string
 
 class mapbase:
 
@@ -61,46 +61,46 @@ class mapbase:
         self.filename = filename
 
         f = file(self.filename, 'r')
-        self.width = cPickle.load(f)
-        self.height = cPickle.load(f)
-        self.tilewidth = cPickle.load(f)
-        self.tileheight = cPickle.load(f)
-        self.tilefile = cPickle.load(f)
-        self.maplist = cPickle.load(f)
-        self.mapdata = cPickle.load(f)
-        self.chardata = cPickle.load(f)
-        self.nextmaplist = cPickle.load(f)
-        self.bgtag = cPickle.load(f)
-        self.musicfile = cPickle.load(f)
+        self.width = pickle.load(f)
+        self.height = pickle.load(f)
+        self.tilewidth = pickle.load(f)
+        self.tileheight = pickle.load(f)
+        self.tilefile = pickle.load(f)
+        self.maplist = pickle.load(f)
+        self.mapdata = pickle.load(f)
+        self.chardata = pickle.load(f)
+        self.nextmaplist = pickle.load(f)
+        self.bgtag = pickle.load(f)
+        self.musicfile = pickle.load(f)
         f.close()
 
     def list(self):
-        print "width  ", self.width
-        print "height  ", self.height
-        print "tilewidth  ", self.tilewidth
-        print "tileheight  ", self.tileheight
-        print "tilefile  ", self.tilefile
+        print("width  ", self.width)
+        print("height  ", self.height)
+        print("tilewidth  ", self.tilewidth)
+        print("tileheight  ", self.tileheight)
+        print("tilefile  ", self.tilefile)
         #print "maplist  ", self.maplist
         #print "mapdata  ", self.mapdata
-        print "chardata  ", self.chardata
-        print "nextmaplist  ", self.nextmaplist
-        print "bgtag  ", self.bgtag
-        print "musicfile  ", self.musicfile
+        print("chardata  ", self.chardata)
+        print("nextmaplist  ", self.nextmaplist)
+        print("bgtag  ", self.bgtag)
+        print("musicfile  ", self.musicfile)
 
 
     def save(self):
         f = file(self.filename, 'w')
-        cPickle.dump(self.width, f)
-        cPickle.dump(self.height, f)
-        cPickle.dump(self.tilewidth, f)
-        cPickle.dump(self.tileheight, f)
-        cPickle.dump(self.tilefile, f)
-        cPickle.dump(self.maplist, f)
-        cPickle.dump(self.mapdata, f)
-        cPickle.dump(self.chardata, f)
-        cPickle.dump(self.nextmaplist, f)
-        cPickle.dump(self.bgtag, f)
-        cPickle.dump(self.musicfile, f)
+        pickle.dump(self.width, f)
+        pickle.dump(self.height, f)
+        pickle.dump(self.tilewidth, f)
+        pickle.dump(self.tileheight, f)
+        pickle.dump(self.tilefile, f)
+        pickle.dump(self.maplist, f)
+        pickle.dump(self.mapdata, f)
+        pickle.dump(self.chardata, f)
+        pickle.dump(self.nextmaplist, f)
+        pickle.dump(self.bgtag, f)
+        pickle.dump(self.musicfile, f)
         f.close() 
 
 map = mapbase()
@@ -125,34 +125,34 @@ for item in sys.argv:
         show = 1
     elif item == "--save":
         save = 1
-    elif string.find(item, "--width=") > -1:
+    elif "--width=" in item:
         array = string.split(item, "=")
         width =  string.atoi(array[1])
-    elif string.find(item, "--height=") > -1:
+    elif "--height=" in item:
         array = string.split(item, "=")
         height =  string.atoi(array[1])
-    elif string.find(item, "--tilewidth=") > -1:
+    elif "--tilewidth=" in item:
         array = string.split(item, "=")
         tilewidth =  string.atoi(array[1])
-    elif string.find(item, "--tileheight=") > -1:
+    elif "--tileheight=" in item:
         array = string.split(item, "=")
         tileheight =  string.atoi(array[1])
-    elif string.find(item, "--tilefile=") > -1:
+    elif "--tilefile=" in item:
         array = string.split(item, "=")
         tilefile = array[1]
-    elif string.find(item, "--chardata=") > -1:
+    elif "--chardata=" in item:
         array = string.split(item, "=")
         chardata = eval(array[1])
-    elif string.find(item, "--nextmaplist=") > -1:
+    elif "--nextmaplist=" in item:
         array = string.split(item, "=")
         nextmaplist = eval(array[1])
-    elif string.find(item, "--bgtag=") > -1:
+    elif "--bgtag=" in item:
         array = string.split(item, "=")
         bgtag = array[1]
-    elif string.find(item, "--musicfile=") > -1:
+    elif "--musicfile=" in item:
         array = string.split(item, "=")
         musicfile = array[1]
-    elif string.find(item, "--map=") > -1:
+    elif "--map=" in item:
         array = string.split(item, "=")
         mapname = array[1]
 
@@ -184,12 +184,12 @@ if mapname != None:
     if save:
         map.save()
         if show:
-            print """
+            print("""
             After save:
-            """
+            """)
             map.list()
 else:
-    print """Usage:""", sys.argv[0], """[options...]\n
+    print("""Usage:""", sys.argv[0], """[options...]\n
             --show                    Show map info
             --save                    Save map info
             --map=<string>            Set the map to load
@@ -202,4 +202,4 @@ else:
             --chardata=<string>       Set new char data
             --nextmaplist=<string>    Set next map list
             --bgtag=<string>          Set the backgound image tag
-            --musicfile=<string>      Set the music file"""
+            --musicfile=<string>      Set the music file""")

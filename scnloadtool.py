@@ -39,7 +39,7 @@
    the included file LGPL for details 
 """
 
-import cPickle, sys, string
+import pickle, sys, string
 
 class scnbase:
 
@@ -54,29 +54,29 @@ class scnbase:
         self.filename = filename
 
         f = file(self.filename, 'r')
-        self.frames = cPickle.load(f)
-        self.nextmap = cPickle.load(f)
-        self.wait = cPickle.load(f)
+        self.frames = pickle.load(f)
+        self.nextmap = pickle.load(f)
+        self.wait = pickle.load(f)
 
         for i in range(self.frames):
-            self.framelist.append(cPickle.load(f))
+            self.framelist.append(pickle.load(f))
 
         f.close()
 
     def list(self):
-        print "frames ", self.frames
-        print "nextmap ", self.nextmap
-        print "wait ", self.wait
-        print "framelist ", self.framelist
+        print("frames ", self.frames)
+        print("nextmap ", self.nextmap)
+        print("wait ", self.wait)
+        print("framelist ", self.framelist)
 
     def save(self):
         f = file(self.filename, 'w')
-        cPickle.dump(self.frames, f)
-        cPickle.dump(self.nextmap, f)
-        cPickle.dump(self.wait, f)
+        pickle.dump(self.frames, f)
+        pickle.dump(self.nextmap, f)
+        pickle.dump(self.wait, f)
 
         for i in range(self.frames):
-            cPickle.dump(self.framelist[i], f)
+            pickle.dump(self.framelist[i], f)
 
         f.close() 
 
@@ -97,16 +97,16 @@ for item in sys.argv:
         show = 1
     elif item == "--save":
         save = 1
-    elif string.find(item, "--nextmap=") > -1:
+    elif "--nextmap=" in item:
         array = string.split(item, "=")
         nextmap = array[1]
-    elif string.find(item, "--wait=") > -1:
+    elif "--wait=" in item:
         array = string.split(item, "=")
         wait =  string.atoi(array[1])
-    elif string.find(item, "--framelist=") > -1:
+    elif "--framelist=" in item:
         array = string.split(item, "=")
         framelist = string.split(array[1], ",")
-    elif string.find(item, "--scene=") > -1:
+    elif "--scene=" in item:
         array = string.split(item, "=")
         filename = array[1]
 
@@ -129,12 +129,12 @@ if filename != None:
         scn.frames = len(scn.framelist)
         scn.save()
         if show:
-            print """
+            print("""
             After save:
-            """
+            """)
             scn.list()
 else:
-    print """Usage:""", sys.argv[0], """[options...]\n
+    print("""Usage:""", sys.argv[0], """[options...]\n
             --show                      Show scene info
             --save                      Save scene info
             --scene=<string>            Set the scene file to load
@@ -143,4 +143,4 @@ else:
             --wait=<1 or 0>             0 for wait between frames, 1 for not.
             --framelist=<file>,<file>   The image files to use for each frame.
 
-            Note: The number of frames is automatically calculated based upon the number of entries passed to --framelist="""
+            Note: The number of frames is automatically calculated based upon the number of entries passed to --framelist=""")

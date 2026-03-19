@@ -40,20 +40,20 @@ import pickle
 import myimg
 import pygame
 import game_entities
-import Tkinter
+import tkinter
 
-class App(Tkinter.Frame):
+class App(tkinter.Frame):
     """Get a string and return it"""
     def __init__(self, master=None, mytitle="Title", myname="default.data"):
-        Tkinter.Frame.__init__(self, master)
+        tkinter.Frame.__init__(self, master)
         self.pack()
 
-        self.label1 = Tkinter.Label(text=mytitle)
+        self.label1 = tkinter.Label(text=mytitle)
         self.label1.pack()
-        self.entry = Tkinter.Entry()
+        self.entry = tkinter.Entry()
         self.entry.pack()
 
-        self.contents = Tkinter.StringVar()
+        self.contents = tkinter.StringVar()
         self.contents.set(myname)
         self.entry["textvariable"] = self.contents
 
@@ -228,100 +228,74 @@ class map_base:
         """Write the map data to given file."""
 
         if not filename:
-            if self.mapfile:
-                filename = self.mapfile
-            else:
-                print "No filename found in function savedata"
-                return None
+            filename = self.mapfile
 
         # Setup os independant path to file
         fullname = os.path.join('../data', filename)
 
         try:
-            # Open file for write
-            f = file(fullname, 'w')
-        except:
-            self.status = "Error opening file " + `filename` + " for save."
+            with open(fullname, 'wb') as f:
+                # Now pickle the data
+                # The name of the bitmap to load for tiles
+                # The map tile flags list
+                # The map tile list
+                # The character list
+                # The next map to load at levelend
+                pickle.dump(self.width, f)
+                pickle.dump(self.height, f)
+                pickle.dump(self.tilewidth, f)
+                pickle.dump(self.tileheight, f)
+                pickle.dump(self.bmpfile, f)
+                pickle.dump(self.maplist, f)
+                pickle.dump(self.mapdata, f)
+                pickle.dump(self.chardata, f)
+                pickle.dump(self.nextmaplist, f)
+                pickle.dump(self.bgtag, f)
+                pickle.dump(self.musicfile, f)
+        except Exception as e:
+            print(f"Save failed: {e}")
             return None
 
-        # Now pickle the data
-        # The name of the bitmap to load for tiles
-        # The map tile flags list
-        # The map tile list
-        # The character list
-        # The next map to load at levelend
-        pickle.dump(self.width, f)
-        pickle.dump(self.height, f)
-        pickle.dump(self.tilewidth, f)
-        pickle.dump(self.tileheight, f)
-        pickle.dump(self.bmpfile, f)
-        pickle.dump(self.maplist, f)
-        pickle.dump(self.mapdata, f)
-        pickle.dump(self.chardata, f)
-        pickle.dump(self.nextmaplist, f)
-        pickle.dump(self.bgtag, f)
-        pickle.dump(self.musicfile, f)
-
-        # Debug
-        #print self.chardata, self.playerchar
-
-        # Close file
-        f.close()
-
-        if not self.maplist:
-            self.status = "Error saving " + `filename` + "."
-            return None
-        else:
-            self.status = "Map " + `filename` + " saved."
-            return 1
-
-    def loaddata(self, filename=None):
+def loaddata(self, filename=None):
         """Load the map data from given file."""
-
         if not filename:
-            if self.mapfile:
-                filename = self.mapfile
-            else:
-                print "No filename in function loaddata"
-                return None
+            filename = self.mapfile
 
-        # Setup os independant path to file
         fullname = os.path.join('../data', filename)
 
         try:
-            # Open file for read
-            f = file(fullname, 'r')
-        except:
-            self.status = "Error opening file " + `filename` + " for load, save to create."
+            with open(fullname, 'rb') as f:
+                # TODO: encoding='latin1' is required to read Python 2 pickles
+                # Now unpickle the data
+                # The name of the bitmap to load for tiles
+                # The map tile flags list
+                # The map tile list
+                # Character file list
+                # Index of main player char
+                self.width = pickle.load(f, encoding='latin1')
+                self.height = pickle.load(f, encoding='latin1')
+                self.tilewidth = pickle.load(f, encoding='latin1')
+                self.tileheight = pickle.load(f, encoding='latin1')
+                self.bmpfile = pickle.load(f, encoding='latin1')
+                self.maplist = pickle.load(f, encoding='latin1')
+                self.mapdata = pickle.load(f, encoding='latin1')
+                self.chardata = pickle.load(f, encoding='latin1')
+                self.nextmaplist = pickle.load(f, encoding='latin1')
+                self.bgtag = pickle.load(f, encoding='latin1')
+                self.musicfile = pickle.load(f, encoding='latin1')
+        except Exception as e:
+            self.status = f"Error opening file {filename}: {e}"
+            print(self.status)
             return None
-
-        # Now unpickle the data
-        # The name of the bitmap to load for tiles
-        # The map tile flags list
-        # The map tile list
-        # Character file list
-        # Index of main player char
-        self.width = pickle.load(f)
-        self.height = pickle.load(f)
-        self.tilewidth = pickle.load(f)
-        self.tileheight = pickle.load(f)
-        self.bmpfile = pickle.load(f)
-        self.maplist = pickle.load(f)
-        self.mapdata = pickle.load(f)
-        self.chardata = pickle.load(f)
-        self.nextmaplist = pickle.load(f)
-        self.bgtag = pickle.load(f)
-        self.musicfile = pickle.load(f)
-
-        f.close()
 
         # Record total number of tiles in a map row/col
-        self.tileswide = self.width / self.tilewidth
-        self.tileshigh = self.height / self.tileheight
+        # Use // for integer division
+        self.tileswide = self.width // self.tilewidth
+        self.tileshigh = self.height // self.tileheight
 
         # Set offset that needs to be added to the tile range each row for draw and coldet routines
         self.mapoffset = self.tileswide - self.viewporttilewidth
-
+        
         # Now load the tiles from the given bitmap file
         self.loadtiles(self.bmpfile, borderwidth=1)
 
@@ -329,12 +303,8 @@ class map_base:
         for (charfile, x, y) in self.chardata:
             self.charlist += [ game_entities.base_entity( charfile, (x, y) ) ]
 
-        if not self.maplist:
-            self.status = "Error loading " + `filename` + "."
-            return None
-        else:
-            self.status = "Map " + `filename` + " loaded."
-            return 1
+        self.status = f"Map {filename} loaded."
+        return 1
 
     def loadtiles(self, filename=None, borderwidth=1):
         """Load tilemap data"""
@@ -343,7 +313,7 @@ class map_base:
             if self.bmpfile:
                 filename = self.bmpfile
             else:
-                print "No filename found in function loaddata"
+                print("No filename found in function loaddata")
                 return None
        
         self.maptiles = myimg.loadtiles(filename, tilewidth=self.tilewidth, tileheight=self.tileheight, border=borderwidth, colorkey=0)
@@ -605,7 +575,7 @@ class map_base:
             if chardata[0] == filename and chardata[1] == localx and chardata[2] == localy:
                 self.chardata.remove(chardata)
 
-        print self.chardata, self.charlist
+        print(self.chardata, self.charlist)
 
 # NEW FOR MAP EDITOR
     def returntile(self, object):
@@ -671,7 +641,7 @@ class map_base:
     def changeallattrib(self, listid, attributes=[]):
         """Change all tiles of type, to have the same attributes"""
 
-        print "Changing attributes for all tiles with id:", listid
+        print("Changing attributes for all tiles with id:", listid)
 
         for i in range(len(self.maplist)):
 
@@ -701,7 +671,7 @@ class map_base:
                 self.mapdata[n] = []
 
                 # List comprehension to take apart the dictionary of next maps
-                dictlist = [(k,v) for k,v in self.nextmaplist.items()]
+                dictlist = [(k,v) for k,v in list(self.nextmaplist.items())]
                 
                 # Loop through the end level flags and remove any that were matched to this tile
                 for index,mapname in dictlist:
@@ -711,7 +681,7 @@ class map_base:
                 # Now turn list back into dictionary
                 self.nextmaplist = dict(dictlist)
 
-                print self.nextmaplist
+                print(self.nextmaplist)
 
             # If the tile we are placing is endlevel
             elif domenu.selected[select] == -3:
@@ -720,14 +690,14 @@ class map_base:
                 fnamedialog.mainloop()
 
                 # List comprehension to take apart the dictionary
-                dictlist = [(k,v) for k,v in self.nextmaplist.items()]
+                dictlist = [(k,v) for k,v in list(self.nextmaplist.items())]
                 # Now append the next entry as a tuple, n as the tile index, and fnamedialog.get() as the file name
                 dictlist.append( (n, fnamedialog.get()) )
                 # Now turn list back into dictionary
                 self.nextmaplist = dict(dictlist)
 
                 #self.nextmaplist += 1 : fnamedialog.get() 
-                print self.nextmaplist
+                print(self.nextmaplist)
             # Else copy attributes, or create blank
             else:
                 # If no attributes for this tile yet

@@ -38,15 +38,15 @@
 
 import pygame
 import myimg
-import Tkinter
+import tkinter
 from random import Random
 
-class App(Tkinter.Frame):
+class App(tkinter.Frame):
     def __init__(self, master=None, itemlist=[0,0,0,0,0,0,0]):
-        Tkinter.Frame.__init__(self, master)
+        tkinter.Frame.__init__(self, master)
         self.pack()
 
-        self.label1 = Tkinter.Label(text="Tile Attributes (pass, pass left, pass top, pass right, pass bottom, damage, slow)")
+        self.label1 = tkinter.Label(text="Tile Attributes (pass, pass left, pass top, pass right, pass bottom, damage, slow)")
         self.label1.pack()
 
         # Get how many attributes we are going to be working with.
@@ -57,7 +57,7 @@ class App(Tkinter.Frame):
         # For all attribute ellements
         for i in range(attribsize):
             # Add new element to array
-            self.entry.append(Tkinter.Entry())
+            self.entry.append(tkinter.Entry())
             # Pack item
             self.entry[i].pack()
 
@@ -65,7 +65,7 @@ class App(Tkinter.Frame):
 
         # here is the application variable
         for i in range(attribsize):
-            self.contents.append(Tkinter.StringVar())
+            self.contents.append(tkinter.StringVar())
         
         for i in range(attribsize):
             self.contents[i].set(itemlist[i])
@@ -155,7 +155,7 @@ class domenu_base:
         # Draw the selected tile to the screen
         if self.selected[0] >= 0:
             screen.blit(self.tile, (self.selectedx, self.selectedy))
-            tiletext = `len(self.selected)` + " menu items selected"
+            tiletext = repr(len(self.selected)) + " menu items selected"
         elif self.selected[0] == -1:
             tiletext = "ERASE"
         elif self.selected[0] == -2:
@@ -279,10 +279,10 @@ class domenu_base:
                 text += "Pass(B), "
             
             if attributes[5]:
-                text += "Dmg(D)=" + `attributes[5]`
+                text += "Dmg(D)=" + repr(attributes[5])
             
             if attributes[6]:
-                text += "Slow(S)=" + `attributes[6]`
+                text += "Slow(S)=" + repr(attributes[6])
             
             # If no text, there weren't any attributes flagged
             if text == "":  
