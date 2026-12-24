@@ -74,6 +74,9 @@ Start for the menu, Back to pause.
 
 You can also kill enemies by landing on them while holding jump.
 
+**Checkpoints** are recorded automatically as you get further into a level; dying returns you
+to the latest one. You can still jump for a split second after running off a ledge.
+
 ## Command-line options
 
 ```
@@ -132,6 +135,7 @@ The original author's editors are included and ported: `maptool/` (map editor),
 ```bash
 .venv/bin/python tests/smoke.py 400                          # move, jump, fire, save, load
 .venv/bin/python tests/smoke.py 150 paxapart_flats-05.data   # any level
+.venv/bin/python tests/gameplay.py                           # checkpoints and coyote time
 ```
 
 Runs headless (SDL dummy video/audio) and writes screenshots to a temp directory.

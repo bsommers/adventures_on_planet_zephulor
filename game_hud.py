@@ -72,6 +72,10 @@ class hud:
     # The player's score
     pscore = 0
 
+    # A short message at the top of the screen, and how many frames it has left
+    notice = None
+    noticeframes = 0
+
     font = pygame.font.Font(None, 24)
 
     def __init__(self):
@@ -114,6 +118,16 @@ class hud:
         self.sx = sx
         self.sy = sy
 
+    def notify(self, text, frames=30):
+        """Show a short message for the next few frames"""
+        outline = self.font.render(text, 1, (0, 0, 0))
+        front = self.font.render(text, 1, (255, 230, 90))
+        self.notice = pygame.Surface((front.get_width() + 2, front.get_height() + 2), pygame.SRCALPHA)
+        for offset in ((0, 0), (2, 0), (0, 2), (2, 2)):
+            self.notice.blit(outline, offset)
+        self.notice.blit(front, (1, 1))
+        self.noticeframes = frames
+
     def update(self, hlvl, blvl):
         """Update current levels"""
 
@@ -139,6 +153,10 @@ class hud:
         """Draw the hud items to the screen, hlvl hearts, and blvl bullets"""
 
         screen.blit(self.scoreimage, (self.sx, self.sy) )
+
+        if self.noticeframes > 0:
+            self.noticeframes -= 1
+            screen.blit(self.notice, ((screen.get_width() - self.notice.get_width()) // 2, 48))
 
         for i in range(self.hlvl):
             offset = i * self.heartw

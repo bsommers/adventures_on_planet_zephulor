@@ -51,6 +51,13 @@ The window can be resized and the picture scales to fit. Controllers work withou
 a new key needs the keyboard. Settings persist in
 `~/.zephulor/main.cfg`; delete that file to reset.
 
+## Checkpoints
+
+A **Checkpoint** message appears when one is recorded: stand or walk safely on solid ground
+at least a screen's width from the level start and from earlier checkpoints. Dying returns
+you there, with enemies reset as before. Checkpoints are not written to save files, and
+loading a save or leaving the level clears them.
+
 ## Save and load
 
 - **S** saves to the quick slot, **L** loads it.
@@ -98,6 +105,7 @@ file name to `data/default.charlist` so the map editor offers it.
 ```bash
 .venv/bin/python tests/smoke.py 400                         # scripted play through level 1
 .venv/bin/python tests/smoke.py 150 mushlump_lowlands-03.data
+.venv/bin/python tests/gameplay.py                          # checkpoints and coyote time
 ```
 
 The smoke test uses SDL dummy drivers and a temporary `HOME`, so it never touches your real

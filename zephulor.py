@@ -269,6 +269,9 @@ def loadgame(map, filename):
 
     f.close()
 
+    map.playerchar.airtime = None
+    map.checkpoints.reset()
+
 def cutscene(scenefile, screen, wait=0):
     """This shows a cutscene. If wait is non-zero, pause between each frame"""
 

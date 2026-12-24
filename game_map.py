@@ -44,6 +44,7 @@ import myimg
 import pygame
 import pickleio
 import game_entities
+import checkpoints
 import game_projectiles
 
 from game_config import config
@@ -337,6 +338,8 @@ class map_base:
             char.left_on()
             # Add a reference to the npc bullet group for npc's
             char.bulletgroup = self.npcprojectiles
+
+        self.checkpoints = checkpoints.checkpoints(self)
 
         # Compile image names for background
         self.bgimg0 = self.bgtag + '0' + self.bgext
@@ -1075,6 +1078,9 @@ class map_base:
 
             # Reset map
             self.viewport = [0, 0, self.viewportwidth, self.viewportheight]
+
+            # Then move to the latest checkpoint, if one was reached
+            self.checkpoints.restore()
             return
 
         # If there are any player bullets
@@ -1142,6 +1148,9 @@ class map_base:
 
         # Check for collisions with edge of map and main char
         self.mapedgecol(self.playerchar)
+
+        self.playerchar.track_ground()
+        self.checkpoints.update()
 
     def update(self):
         """Update viewport position and record last upper left postion"""

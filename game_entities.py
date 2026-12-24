@@ -1283,6 +1283,27 @@ class player(base_entity):
     animsafeleft    = 0
     animsaferight   = 0
 
+    # "Coyote time": frames after walking off a ledge in which a jump still works
+    coyoteframes = 3
+
+    # Frames since walking off a ledge; None if the player left the ground by jumping
+    airtime = None
+
+    def jump_on(self):
+        if self.falling and self.airtime is not None and self.airtime <= self.coyoteframes:
+            self.falling = 0
+
+        base_entity.jump_on(self)
+
+    def track_ground(self):
+        """Call once per frame, after collisions, to keep airtime up to date"""
+        if self.jumping:
+            self.airtime = None
+        elif not self.falling:
+            self.airtime = 0
+        elif self.airtime is not None:
+            self.airtime += 1
+
     def load(self, filename):
         """Load a sprite file and populate data from said sprite file, cannot be used outside of init function"""
 
@@ -1558,6 +1579,7 @@ class player(base_entity):
 
         self.jumping = 0
         self.falling = 0
+        self.airtime = None
 
         # Debug
         #print self.screenrect, self.begscreenrect

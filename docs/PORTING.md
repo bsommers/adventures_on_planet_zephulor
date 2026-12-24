@@ -41,9 +41,12 @@ These date from the original code:
 - Game controller support (`gamepad.py`).
 - The menu works from the keyboard and controller as well as the mouse.
 - A readable score, and a confirmation before quitting.
+- Automatic mid-level checkpoints (`checkpoints.py`).
+- Coyote time: a jump still works for 3 frames after running off a ledge.
 
 ## Not changed
-Game logic, physics, AI, 20 fps tick, data file layout and the editors' behaviour.
+Apart from the additions above: game logic, physics, AI, 20 fps tick, data file layout and the
+editors' behaviour.
 Not verified: real audio output, interactive play feel, the Tk character editor and the
 map editor's editing operations (only launch and load were exercised), saves from the
 original Python 2 build, and the Windows installer (written but not run on Windows).
