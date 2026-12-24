@@ -38,7 +38,7 @@
 """
 
 import pygame
-import pickle
+import pickleio
 import os
 
 import game_config
@@ -82,37 +82,37 @@ class sfxlist:
 
         # If the nosfx flag is set
         if game_config.config.nosfx == 1:
-            return  # Fixed: Use bare return
+            return(None)
 
         fullname = os.path.join(game_config.config.datadir, filename)
 
         try:
-            # Fixed: Use open() instead of file(), and 'rb' for pickle
-            with open(fullname, 'rb') as f:
-                numentries = pickle.load(f)
-                
-                for i in range(numentries):
-                    self.filelist.append(pickle.load(f))
-        except Exception as e:
+            f = open(fullname, "rb")
+
+            numentries = pickleio.load(f)
+            
+            for i in range(numentries):
+                self.filelist.append(pickleio.load(f))
+
+            f.close()
+        except:
             print("Failed to load sound list file", fullname)
-            print(f"Error details: {e}") # Added for debugging
             game_config.config.nosfx = 1
-            return  # Fixed: Use bare return
+            return()
+            #raise SystemExit
 
-        # Note: Changed 'list' variable name to 'entry' to avoid 
-        # shadowing the built-in list type
-        for entry in self.filelist:
+        for list in self.filelist:
 
-            # Append the char name to our index, with its index number
-            self.index.append((entry[0], self.indexcount))
+            # Append the char name to our index, with it's index number
+            self.index.append( (list[0], self.indexcount) )
             # Append a new list for sounds for this char
             self.sfxlist.append([])
 
             # Load the sounds into this new list
-            for item in (entry[1]):
+            for item in (list[1]):
 
                 # If the item is none, there is no sound for this event
-                if item is not None:
+                if item != None:
                     soundname = os.path.join(game_config.config.datadir, item)
                     self.sfxlist[self.indexcount].append(pygame.mixer.Sound(soundname))
                 else:

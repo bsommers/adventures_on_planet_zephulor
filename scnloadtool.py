@@ -39,7 +39,7 @@
    the included file LGPL for details 
 """
 
-import pickle, sys, string
+import ast, pickleio, sys
 
 class scnbase:
 
@@ -53,13 +53,13 @@ class scnbase:
     def load(self, filename):
         self.filename = filename
 
-        f = file(self.filename, 'r')
-        self.frames = pickle.load(f)
-        self.nextmap = pickle.load(f)
-        self.wait = pickle.load(f)
+        f = open(self.filename, "rb")
+        self.frames = pickleio.load(f)
+        self.nextmap = pickleio.load(f)
+        self.wait = pickleio.load(f)
 
         for i in range(self.frames):
-            self.framelist.append(pickle.load(f))
+            self.framelist.append(pickleio.load(f))
 
         f.close()
 
@@ -70,13 +70,13 @@ class scnbase:
         print("framelist ", self.framelist)
 
     def save(self):
-        f = file(self.filename, 'w')
-        pickle.dump(self.frames, f)
-        pickle.dump(self.nextmap, f)
-        pickle.dump(self.wait, f)
+        f = open(self.filename, "wb")
+        pickleio.dump(self.frames, f)
+        pickleio.dump(self.nextmap, f)
+        pickleio.dump(self.wait, f)
 
         for i in range(self.frames):
-            pickle.dump(self.framelist[i], f)
+            pickleio.dump(self.framelist[i], f)
 
         f.close() 
 
@@ -97,17 +97,17 @@ for item in sys.argv:
         show = 1
     elif item == "--save":
         save = 1
-    elif "--nextmap=" in item:
-        array = string.split(item, "=")
+    elif item.find("--nextmap=") > -1:
+        array = item.split("=")
         nextmap = array[1]
-    elif "--wait=" in item:
-        array = string.split(item, "=")
-        wait =  string.atoi(array[1])
-    elif "--framelist=" in item:
-        array = string.split(item, "=")
-        framelist = string.split(array[1], ",")
-    elif "--scene=" in item:
-        array = string.split(item, "=")
+    elif item.find("--wait=") > -1:
+        array = item.split("=")
+        wait =  int(array[1])
+    elif item.find("--framelist=") > -1:
+        array = item.split("=")
+        framelist = array[1].split(",")
+    elif item.find("--scene=") > -1:
+        array = item.split("=")
         filename = array[1]
 
 if filename != None:
@@ -134,7 +134,7 @@ if filename != None:
             """)
             scn.list()
 else:
-    print("""Usage:""", sys.argv[0], """[options...]\n
+    print("Usage:", sys.argv[0], """[options...]\n
             --show                      Show scene info
             --save                      Save scene info
             --scene=<string>            Set the scene file to load

@@ -37,7 +37,7 @@
 
 import myimg
 import pygame
-import pickle
+import pickleio
 import os
 
 class base_entity:
@@ -167,7 +167,7 @@ class base_entity:
         # Try to load the sprite file, and catch any exceptions
         try:
 
-            f = file(fullname, 'r')
+            f = open(fullname, "rb")
         except:
             print("Error loading " + repr(fullname) + ".")
             return None
@@ -176,35 +176,35 @@ class base_entity:
         self.myfile = filename
 
         # Get the image file attributes (numtiles=0, colorkey=-1, tilewidth=32, tileheight=32, top=0, left=0, bottom=0, right=0)
-        self.imageattrib = pickle.load(f)
+        self.imageattrib = pickleio.load(f)
 
         # Get the name of the image file (The second thing in the character file)
-        self.image = pickle.load(f)
+        self.image = pickleio.load(f)
         
 
         # Get the char name, used to get the soundid from the sound system
-        self.name = pickle.load(f)
+        self.name = pickleio.load(f)
 
         # Get the entity bounding box offset
-        self.boundoffset = pickle.load(f)
+        self.boundoffset = pickleio.load(f)
 
         # Get the animation cel frame list
-        self.cel_list = pickle.load(f)
+        self.cel_list = pickleio.load(f)
 
         # Get the animation index list
-        animindexlist = pickle.load(f)
+        animindexlist = pickleio.load(f)
 
         # Get the ai flags
-        self.aiflags = pickle.load(f)
+        self.aiflags = pickleio.load(f)
 
         # Get the prjectile offset 
-        self.bulletxyoff = pickle.load(f)
+        self.bulletxyoff = pickleio.load(f)
 
         # Get the projectile offset for knealing char
-        self.bulletkneelxyoff = pickle.load(f)
+        self.bulletkneelxyoff = pickleio.load(f)
 
         # Get the damage that this char does
-        damage = pickle.load(f)
+        damage = pickleio.load(f)
 
         f.close()
 

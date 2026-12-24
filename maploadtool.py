@@ -39,7 +39,7 @@
    the included file LGPL for details 
 """
 
-import pickle, sys, string
+import ast, pickleio, sys
 
 class mapbase:
 
@@ -60,18 +60,18 @@ class mapbase:
     def load(self, filename):
         self.filename = filename
 
-        f = file(self.filename, 'r')
-        self.width = pickle.load(f)
-        self.height = pickle.load(f)
-        self.tilewidth = pickle.load(f)
-        self.tileheight = pickle.load(f)
-        self.tilefile = pickle.load(f)
-        self.maplist = pickle.load(f)
-        self.mapdata = pickle.load(f)
-        self.chardata = pickle.load(f)
-        self.nextmaplist = pickle.load(f)
-        self.bgtag = pickle.load(f)
-        self.musicfile = pickle.load(f)
+        f = open(self.filename, "rb")
+        self.width = pickleio.load(f)
+        self.height = pickleio.load(f)
+        self.tilewidth = pickleio.load(f)
+        self.tileheight = pickleio.load(f)
+        self.tilefile = pickleio.load(f)
+        self.maplist = pickleio.load(f)
+        self.mapdata = pickleio.load(f)
+        self.chardata = pickleio.load(f)
+        self.nextmaplist = pickleio.load(f)
+        self.bgtag = pickleio.load(f)
+        self.musicfile = pickleio.load(f)
         f.close()
 
     def list(self):
@@ -89,18 +89,18 @@ class mapbase:
 
 
     def save(self):
-        f = file(self.filename, 'w')
-        pickle.dump(self.width, f)
-        pickle.dump(self.height, f)
-        pickle.dump(self.tilewidth, f)
-        pickle.dump(self.tileheight, f)
-        pickle.dump(self.tilefile, f)
-        pickle.dump(self.maplist, f)
-        pickle.dump(self.mapdata, f)
-        pickle.dump(self.chardata, f)
-        pickle.dump(self.nextmaplist, f)
-        pickle.dump(self.bgtag, f)
-        pickle.dump(self.musicfile, f)
+        f = open(self.filename, "wb")
+        pickleio.dump(self.width, f)
+        pickleio.dump(self.height, f)
+        pickleio.dump(self.tilewidth, f)
+        pickleio.dump(self.tileheight, f)
+        pickleio.dump(self.tilefile, f)
+        pickleio.dump(self.maplist, f)
+        pickleio.dump(self.mapdata, f)
+        pickleio.dump(self.chardata, f)
+        pickleio.dump(self.nextmaplist, f)
+        pickleio.dump(self.bgtag, f)
+        pickleio.dump(self.musicfile, f)
         f.close() 
 
 map = mapbase()
@@ -125,35 +125,35 @@ for item in sys.argv:
         show = 1
     elif item == "--save":
         save = 1
-    elif "--width=" in item:
-        array = string.split(item, "=")
-        width =  string.atoi(array[1])
-    elif "--height=" in item:
-        array = string.split(item, "=")
-        height =  string.atoi(array[1])
-    elif "--tilewidth=" in item:
-        array = string.split(item, "=")
-        tilewidth =  string.atoi(array[1])
-    elif "--tileheight=" in item:
-        array = string.split(item, "=")
-        tileheight =  string.atoi(array[1])
-    elif "--tilefile=" in item:
-        array = string.split(item, "=")
+    elif item.find("--width=") > -1:
+        array = item.split("=")
+        width =  int(array[1])
+    elif item.find("--height=") > -1:
+        array = item.split("=")
+        height =  int(array[1])
+    elif item.find("--tilewidth=") > -1:
+        array = item.split("=")
+        tilewidth =  int(array[1])
+    elif item.find("--tileheight=") > -1:
+        array = item.split("=")
+        tileheight =  int(array[1])
+    elif item.find("--tilefile=") > -1:
+        array = item.split("=")
         tilefile = array[1]
-    elif "--chardata=" in item:
-        array = string.split(item, "=")
-        chardata = eval(array[1])
-    elif "--nextmaplist=" in item:
-        array = string.split(item, "=")
-        nextmaplist = eval(array[1])
-    elif "--bgtag=" in item:
-        array = string.split(item, "=")
+    elif item.find("--chardata=") > -1:
+        array = item.split("=")
+        chardata = ast.literal_eval(array[1])
+    elif item.find("--nextmaplist=") > -1:
+        array = item.split("=")
+        nextmaplist = ast.literal_eval(array[1])
+    elif item.find("--bgtag=") > -1:
+        array = item.split("=")
         bgtag = array[1]
-    elif "--musicfile=" in item:
-        array = string.split(item, "=")
+    elif item.find("--musicfile=") > -1:
+        array = item.split("=")
         musicfile = array[1]
-    elif "--map=" in item:
-        array = string.split(item, "=")
+    elif item.find("--map=") > -1:
+        array = item.split("=")
         mapname = array[1]
 
 if mapname != None:
@@ -189,7 +189,7 @@ if mapname != None:
             """)
             map.list()
 else:
-    print("""Usage:""", sys.argv[0], """[options...]\n
+    print("Usage:", sys.argv[0], """[options...]\n
             --show                    Show map info
             --save                    Save map info
             --map=<string>            Set the map to load

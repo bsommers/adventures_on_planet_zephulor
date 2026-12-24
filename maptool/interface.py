@@ -82,7 +82,7 @@ class base_object:
     def deactivate(self):
         """Deactivate if activated, returns nonzero on success"""
 
-        if self.isactive == 1:
+        if self.isactive = 1:
             self.isactive = 0
             return(1)
         else:
@@ -144,3 +144,11 @@ class base_text(base_object):
             return(1)
         else:
             return
+
+
+
+
+
+
+
+

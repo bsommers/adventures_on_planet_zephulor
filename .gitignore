@@ -1,38 +1,6 @@
-# Byte-compiled / optimized / DLL files
 __pycache__/
-*.py[cod]
-*$py.class
-
-# C extensions
-*.so
-
-# Distribution / packaging
-bin/
-build/
-develop-eggs/
-dist/
-eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Virtual Environments
+*.pyc
 venv/
 .venv/
-env/
-ENV/
-
-# Pygame / Local Data (Optional)
-# If your game generates log files or local saves you don't want to share:
-*.log
-local_settings.py
-
-# OS specific files
-.DS_Store
-Thumbs.db
+zephulor.cmd
+conf/

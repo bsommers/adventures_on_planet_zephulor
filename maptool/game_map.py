@@ -36,7 +36,7 @@
 """
 
 import os
-import pickle
+import pickleio
 import myimg
 import pygame
 import game_entities
@@ -183,8 +183,8 @@ class map_base:
 
         # Now get viewport width/height in tiles rather
         # Add one extra for offset
-        self.viewporttilewidth = self.viewportwidth / tilesize[0] + 1
-        self.viewporttileheight = self.viewportheight / tilesize[1] + 1
+        self.viewporttilewidth = self.viewportwidth // tilesize[0] + 1
+        self.viewporttileheight = self.viewportheight // tilesize[1] + 1
 
         # Setup total map size
         self.width = mapsize[0]
@@ -195,8 +195,8 @@ class map_base:
         self.tileheight = tilesize[1]
         
         # Record total number of tiles in a map row/col
-        self.tileswide = self.width / self.tilewidth
-        self.tileshigh = self.height / self.tileheight
+        self.tileswide = self.width // self.tilewidth
+        self.tileshigh = self.height // self.tileheight
 
         # Set offset that needs to be added to the tile range each row for draw and coldet routines
         self.mapoffset = self.tileswide - self.viewporttilewidth
@@ -228,74 +228,100 @@ class map_base:
         """Write the map data to given file."""
 
         if not filename:
-            filename = self.mapfile
+            if self.mapfile:
+                filename = self.mapfile
+            else:
+                print("No filename found in function savedata")
+                return None
 
         # Setup os independant path to file
         fullname = os.path.join('../data', filename)
 
         try:
-            with open(fullname, 'wb') as f:
-                # Now pickle the data
-                # The name of the bitmap to load for tiles
-                # The map tile flags list
-                # The map tile list
-                # The character list
-                # The next map to load at levelend
-                pickle.dump(self.width, f)
-                pickle.dump(self.height, f)
-                pickle.dump(self.tilewidth, f)
-                pickle.dump(self.tileheight, f)
-                pickle.dump(self.bmpfile, f)
-                pickle.dump(self.maplist, f)
-                pickle.dump(self.mapdata, f)
-                pickle.dump(self.chardata, f)
-                pickle.dump(self.nextmaplist, f)
-                pickle.dump(self.bgtag, f)
-                pickle.dump(self.musicfile, f)
-        except Exception as e:
-            print(f"Save failed: {e}")
+            # Open file for write
+            f = open(fullname, "wb")
+        except:
+            self.status = "Error opening file " + repr(filename) + " for save."
             return None
 
-def loaddata(self, filename=None):
-        """Load the map data from given file."""
-        if not filename:
-            filename = self.mapfile
+        # Now pickle the data
+        # The name of the bitmap to load for tiles
+        # The map tile flags list
+        # The map tile list
+        # The character list
+        # The next map to load at levelend
+        pickleio.dump(self.width, f)
+        pickleio.dump(self.height, f)
+        pickleio.dump(self.tilewidth, f)
+        pickleio.dump(self.tileheight, f)
+        pickleio.dump(self.bmpfile, f)
+        pickleio.dump(self.maplist, f)
+        pickleio.dump(self.mapdata, f)
+        pickleio.dump(self.chardata, f)
+        pickleio.dump(self.nextmaplist, f)
+        pickleio.dump(self.bgtag, f)
+        pickleio.dump(self.musicfile, f)
 
+        # Debug
+        #print self.chardata, self.playerchar
+
+        # Close file
+        f.close()
+
+        if not self.maplist:
+            self.status = "Error saving " + repr(filename) + "."
+            return None
+        else:
+            self.status = "Map " + repr(filename) + " saved."
+            return 1
+
+    def loaddata(self, filename=None):
+        """Load the map data from given file."""
+
+        if not filename:
+            if self.mapfile:
+                filename = self.mapfile
+            else:
+                print("No filename in function loaddata")
+                return None
+
+        # Setup os independant path to file
         fullname = os.path.join('../data', filename)
 
         try:
-            with open(fullname, 'rb') as f:
-                # TODO: encoding='latin1' is required to read Python 2 pickles
-                # Now unpickle the data
-                # The name of the bitmap to load for tiles
-                # The map tile flags list
-                # The map tile list
-                # Character file list
-                # Index of main player char
-                self.width = pickle.load(f, encoding='latin1')
-                self.height = pickle.load(f, encoding='latin1')
-                self.tilewidth = pickle.load(f, encoding='latin1')
-                self.tileheight = pickle.load(f, encoding='latin1')
-                self.bmpfile = pickle.load(f, encoding='latin1')
-                self.maplist = pickle.load(f, encoding='latin1')
-                self.mapdata = pickle.load(f, encoding='latin1')
-                self.chardata = pickle.load(f, encoding='latin1')
-                self.nextmaplist = pickle.load(f, encoding='latin1')
-                self.bgtag = pickle.load(f, encoding='latin1')
-                self.musicfile = pickle.load(f, encoding='latin1')
-        except Exception as e:
-            self.status = f"Error opening file {filename}: {e}"
-            print(self.status)
+            # Open file for read
+            f = open(fullname, "rb")
+        except:
+            self.status = "Error opening file " + repr(filename) + " for load, save to create."
             return None
 
+        # Now unpickle the data
+        # The name of the bitmap to load for tiles
+        # The map tile flags list
+        # The map tile list
+        # Character file list
+        # Index of main player char
+        self.width = pickleio.load(f)
+        self.height = pickleio.load(f)
+        self.tilewidth = pickleio.load(f)
+        self.tileheight = pickleio.load(f)
+        self.bmpfile = pickleio.load(f)
+        self.maplist = pickleio.load(f)
+        self.mapdata = pickleio.load(f)
+        self.chardata = pickleio.load(f)
+        self.nextmaplist = pickleio.load(f)
+        self.bgtag = pickleio.load(f)
+        self.musicfile = pickleio.load(f)
+
+        f.close()
+
         # Record total number of tiles in a map row/col
-        # Use // for integer division
         self.tileswide = self.width // self.tilewidth
         self.tileshigh = self.height // self.tileheight
 
         # Set offset that needs to be added to the tile range each row for draw and coldet routines
         self.mapoffset = self.tileswide - self.viewporttilewidth
-        
+
         # Now load the tiles from the given bitmap file
         self.loadtiles(self.bmpfile, borderwidth=1)
 
@@ -303,8 +329,12 @@ def loaddata(self, filename=None):
         for (charfile, x, y) in self.chardata:
             self.charlist += [ game_entities.base_entity( charfile, (x, y) ) ]
 
-        self.status = f"Map {filename} loaded."
-        return 1
+        if not self.maplist:
+            self.status = "Error loading " + repr(filename) + "."
+            return None
+        else:
+            self.status = "Map " + repr(filename) + " loaded."
+            return 1
 
     def loadtiles(self, filename=None, borderwidth=1):
         """Load tilemap data"""
@@ -331,8 +361,8 @@ def loaddata(self, filename=None):
         # Except that we use viewportx + screenwidth, and viewporty + screenheight.
         # This tells us what tile we are starting at, and can be used in our range loop
 
-        rangestart = self.viewport[0] / self.tilewidth
-        rangestart += (self.viewport[1] / self.tileheight) * self.tileswide
+        rangestart = self.viewport[0] // self.tilewidth
+        rangestart += (self.viewport[1] // self.tileheight) * self.tileswide
 
         # If rangestart is different than last cycle, or there isn't any list yet
         # Note: This doesn't mean the map might not have moved,
@@ -537,7 +567,7 @@ def loaddata(self, filename=None):
 
         # Figure out where this tile is.
         tilex = ((tile % self.tileswide)) * self.tilewidth
-        tiley = ((tile / self.tileswide)) * self.tileheight
+        tiley = ((tile // self.tileswide)) * self.tileheight
 
         # Set the player char to the first one onscreen (This will be alterable later)
         if not self.charlist:
@@ -589,8 +619,8 @@ def loaddata(self, filename=None):
             wherex = self.viewport[0] + x
             wherey = self.viewport[1] + y
     
-            tile = wherex / self.tilewidth
-            tile += (wherey / self.tileheight) * self.tileswide
+            tile = wherex // self.tilewidth
+            tile += (wherey // self.tileheight) * self.tileswide
 
             return tile
         else:
@@ -603,7 +633,7 @@ def loaddata(self, filename=None):
         if tile != None:
    
             tilex = ((tile % self.tileswide)) * self.tilewidth
-            tiley = ((tile / self.tileswide)) * self.tileheight
+            tiley = ((tile // self.tileswide)) * self.tileheight
 
             tilex -= self.viewport[0]
             tiley -= self.viewport[1]
@@ -711,8 +741,8 @@ def loaddata(self, filename=None):
         """Center the map on a target"""
 
         # Find where the map should be to be properly centered on this item
-        xgoal = (self.viewportwidth - object.width) / 2
-        ygoal = (self.viewportheight - object.height) / 2
+        xgoal = (self.viewportwidth - object.width) // 2
+        ygoal = (self.viewportheight - object.height) // 2
 
         # The ammount to move by
         move = 0
@@ -753,8 +783,8 @@ def loaddata(self, filename=None):
         pad = 2 * speed
 
         # Find where the map should be to be properly centered on this item
-        xgoal = (self.viewportwidth - object.width) / 2
-        ygoal = (self.viewportheight - object.height) / 2
+        xgoal = (self.viewportwidth - object.width) // 2
+        ygoal = (self.viewportheight - object.height) // 2
 
         #print xgoal, ygoal, object.screenrect
 

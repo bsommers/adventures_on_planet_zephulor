@@ -42,7 +42,7 @@
 import os
 import myimg
 import pygame
-import pickle
+import pickleio
 import game_entities
 import game_projectiles
 
@@ -258,40 +258,47 @@ class map_base:
         """Load the map data from given file."""
 
         if not filename:
-            filename = self.mapfile
+            if self.mapfile:
+                filename = self.mapfile
+            else:
+                print("No filename in function loaddata")
+                return None
         else:
             self.mapfile = filename
 
-        # Setup os independent path to file
+        # Setup os independant path to file
         fullname = os.path.join(config.datadir, filename)
 
         try:
-            with open(fullname, 'rb') as f:
-                # TODO: Added encoding='latin1' for Python 2 compatibility
-                # Now uncPickle the data
-                # The name of the bitmap to load for tiles
-                # The map tile flags list
-                # The map tile list
-                # The character data list
-                # The map to load at level end
-                # The background image to use
-                self.width = pickle.load(f, encoding='latin1')
-                self.height = pickle.load(f, encoding='latin1')
-                self.tilewidth = pickle.load(f, encoding='latin1')
-                self.tileheight = pickle.load(f, encoding='latin1')
-                self.tilefile = pickle.load(f, encoding='latin1')
-                self.maplist = pickle.load(f, encoding='latin1')
-                self.mapdata = pickle.load(f, encoding='latin1')
-                self.chardata = pickle.load(f, encoding='latin1')
-                self.nextmaplist = pickle.load(f, encoding='latin1')
-                self.bgtag = pickle.load(f, encoding='latin1')
-                self.musicfile = pickle.load(f, encoding='latin1')
-        except Exception as e:
-            print(f"Error opening file {filename} for load: {e}")
-            # Initialize tilewidth to a non-zero default to prevent crash
-            self.tilewidth = self.tilewidth or 32
-            self.tileheight = self.tileheight or 32
+            # Open file for read
+            f = open(fullname, "rb")
+        except:
+            print("Error opening file " + repr(filename) + " for load.")
             return None
+
+        # Now uncPickle the data
+        # The name of the bitmap to load for tiles
+        # The map tile flags list
+        # The map tile list
+        # The character data list
+        # The map to load at level end
+        # The background image to use
+        self.width = pickleio.load(f)
+        self.height = pickleio.load(f)
+        self.tilewidth = pickleio.load(f)
+        self.tileheight = pickleio.load(f)
+        self.tilefile = pickleio.load(f)
+        self.maplist = pickleio.load(f)
+        self.mapdata = pickleio.load(f)
+        self.chardata = pickleio.load(f)
+        self.nextmaplist = pickleio.load(f)
+        self.bgtag = pickleio.load(f)
+        self.musicfile = pickleio.load(f)
+
+        # Debug
+        #print "Tile width and height", self.tilewidth, self.tileheight
+
+        f.close()
 
         # Record total number of tiles in a map row/col
         self.tileswide = self.width // self.tilewidth
@@ -310,14 +317,14 @@ class map_base:
         for (charfile, x, y) in self.chardata:
             # The first char is going to be the main char
             if counter == 0:
-                self.playerchar = game_entities.player(charfile, (x, y))
+                self.playerchar = game_entities.player( charfile, (x, y) )
                 # Load a projectile set for the player
                 self.playerprojectiles = game_projectiles.bullet_group("bullet1.bmp")
                 # Add a reference to the projectile set for the player
                 self.playerchar.bulletgroup = self.playerprojectiles
                 counter += 1
             else:
-                self.charlist += [game_entities.char(charfile, (x, y))]
+                self.charlist += [ game_entities.char( charfile, (x, y) ) ]
 
         # Give the main char an ID this is legacy
         self.playerchar.id = 0
@@ -336,13 +343,21 @@ class map_base:
         self.bgimg1 = self.bgtag + '1' + self.bgext
         self.bgimg2 = self.bgtag + '2' + self.bgext
 
+        # Debug
+        #print self.bgimg0, self.bgimg1, self.bgimg2
+        
         # Load backgrounds, (imgname, level)
         #self.bgimg0 = "default.background0.bmp"
         self.loadbackground(self.bgimg0, 0)
         self.loadbackground(self.bgimg1, 1)
         self.loadbackground(self.bgimg2, 2)
 
-        return 1
+        if not self.maplist:
+            self.status = "Error loading " + repr(filename) + "."
+            return None
+        else:
+            self.status = "Map " + repr(filename) + " loaded."
+            return 1
 
     def makelist(self):
         """Make a list of tiles to use in draw, and coldet routines.

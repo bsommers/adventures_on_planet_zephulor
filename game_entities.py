@@ -39,7 +39,7 @@
 
 import myimg
 import pygame
-import pickle
+import pickleio
 import os
 import game_projectiles
 import game_hud
@@ -910,8 +910,8 @@ class char(base_entity):
 
         # Try to load the sprite file, and catch any exceptions
         try:
-            # FIXED: Use open() with 'rb' for Python 3 and pickle compatibility
-            f = open(fullname, 'rb')
+
+            f = open(fullname, "rb")
         except:
             print("Error loading " + repr(fullname) + ".")
             return None
@@ -919,36 +919,35 @@ class char(base_entity):
         # Record the name of the character data file
         self.myfile = filename
 
-        # TODO: Added encoding='latin1' to all pickle.load calls for Python 2 data compatibility
         # Get the image file attributes (numtiles=0, colorkey=-1, tilewidth=32, tileheight=32, top=0, left=0, bottom=0, right=0)
-        self.imageattrib = pickle.load(f, encoding='latin1')
+        self.imageattrib = pickleio.load(f)
 
         # Get the name of the image file (The second thing in the character file)
-        self.image = pickle.load(f, encoding='latin1')
+        self.image = pickleio.load(f)
         
         # Get the char name, used to get the soundid from the sound system
-        self.name = pickle.load(f, encoding='latin1')
+        self.name = pickleio.load(f)
 
         # Get the entity bounding box offset
-        self.boundoffset = pickle.load(f, encoding='latin1')
+        self.boundoffset = pickleio.load(f)
 
         # Get the animation cel frame list
-        self.cel_list = pickle.load(f, encoding='latin1')
+        self.cel_list = pickleio.load(f)
 
         # Get the animation index list
-        animindexlist = pickle.load(f, encoding='latin1')
+        animindexlist = pickleio.load(f)
 
         # Get the ai flags
-        self.aiflags = pickle.load(f, encoding='latin1')
+        self.aiflags = pickleio.load(f)
        
         # Get the prjectile offset 
-        self.bulletxyoff = pickle.load(f, encoding='latin1')
+        self.bulletxyoff = pickleio.load(f)
 
         # Get the projectile offset for knealing char
-        self.bulletkneelxyoff = pickle.load(f, encoding='latin1')
+        self.bulletkneelxyoff = pickleio.load(f)
 
         # Get the data for speed, chasereact distance, etc.
-        dataflags = pickle.load(f, encoding='latin1')
+        dataflags = pickleio.load(f)
 
         f.close()
 
@@ -1070,7 +1069,7 @@ class char(base_entity):
     def setslow(self, slow=0):
         """Set a slowdown rate for char"""
 
-        self.slowrate = (self.leftspeed / 2)
+        self.slowrate = (self.leftspeed // 2)
             
         #self.cur_cel = 0
         #self.cur_anim = self.animslowed
@@ -1292,7 +1291,8 @@ class player(base_entity):
 
         # Try to load the sprite file, and catch any exceptions
         try:
-            f = open(fullname, 'rb')
+
+            f = open(fullname, "rb")
         except:
             print("Error loading " + repr(fullname) + ".")
             return None
@@ -1300,36 +1300,35 @@ class player(base_entity):
         # Record the name of the character data file
         self.myfile = filename
 
-        # TODO: Added encoding='latin1' to all pickle.load calls for Python 2 data compatibility
         # Get the image file attributes (numtiles=0, colorkey=-1, tilewidth=32, tileheight=32, top=0, left=0, bottom=0, right=0)
-        self.imageattrib = pickle.load(f, encoding='latin1')
+        self.imageattrib = pickleio.load(f)
 
         # Get the name of the image file (The second thing in the character file)
-        self.image = pickle.load(f, encoding='latin1')
+        self.image = pickleio.load(f)
         
         # Get the char name, used to get the soundid from the sound system
-        self.name = pickle.load(f, encoding='latin1')
+        self.name = pickleio.load(f)
 
         # Get the entity bounding box offset
-        self.boundoffset = pickle.load(f, encoding='latin1')
+        self.boundoffset = pickleio.load(f)
 
         # Get the animation cel frame list
-        self.cel_list = pickle.load(f, encoding='latin1')
+        self.cel_list = pickleio.load(f)
 
         # Get the animation index list
-        animindexlist = pickle.load(f, encoding='latin1')
+        animindexlist = pickleio.load(f)
 
         # Get the ai flags
-        self.aiflags = pickle.load(f, encoding='latin1')
+        self.aiflags = pickleio.load(f)
        
         # Get the prjectile offset 
-        self.bulletxyoff = pickle.load(f, encoding='latin1')
+        self.bulletxyoff = pickleio.load(f)
 
         # Get the projectile offset for knealing char
-        self.bulletkneelxyoff = pickle.load(f, encoding='latin1')
+        self.bulletkneelxyoff = pickleio.load(f)
 
         # Get the data for hitpoints, speed, etc.
-        dataflags = pickle.load(f, encoding='latin1')
+        dataflags = pickleio.load(f)
 
         f.close()
 

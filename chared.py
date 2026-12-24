@@ -40,7 +40,7 @@
 """
 
 from tkinter import *
-import pickle, sys
+import ast, pickleio, sys
 
 class Application(Frame):
     def __init__(self, master=None):
@@ -123,16 +123,16 @@ class App(Frame):
 
         print("Saving file...", filename)
 
-        f = file(filename, 'w')
+        f = open(filename, "wb")
 
         for i in range(self.charsize):
             tmpvar = self.data[i].get()
 
             if i == 1 or i == 2:
-                pickle.dump(tmpvar, f)
+                pickleio.dump(tmpvar, f)
             else:
-                writevar = eval(tmpvar)
-                pickle.dump(writevar, f)
+                writevar = ast.literal_eval(tmpvar)
+                pickleio.dump(writevar, f)
 
         f.close()
 
@@ -146,10 +146,10 @@ class App(Frame):
 
         print("Loading file...", filename)
 
-        f = file(filename,'r')
+        f = open(filename, "rb")
         
         for i in range(self.charsize):
-            tmpvar = pickle.load(f)
+            tmpvar = pickleio.load(f)
             self.data[i].set(tmpvar)
 
         f.close()
@@ -160,10 +160,10 @@ class App(Frame):
 
         print("Loading file...", filename)
 
-        f = file(filename,'r')
+        f = open(filename, "rb")
         
         for i in range(self.charsize):
-            tmpvar = pickle.load(f)
+            tmpvar = pickleio.load(f)
             self.data[i].set(tmpvar)
 
         f.close()

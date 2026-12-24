@@ -2,23 +2,6 @@ This is a basic map editor for map files created for "Adventures on Planet Zephu
 
 This program is released under the GNU General Public License. Please see "COPYING.txt" which should have come with this package for details.
 
-This editor was used to create all of the levels for APZ, but it is in a beta state. No guarantee is made concerning your ability to use it.
-
-To make basic maps, this editor should be sufficient, but if you intend to add new monsters or sounds, you will need to understand the python scripting language.
-
------------------
-Usage:
-
-Create new: 
-
- maptool create <filename> <tilefile> <number of tiles wide> <numtiles heigh> <bgimgtag> <musicfile>
-
-Load pre-existing: 
- 
- maptool <filename>
-
-Please note, when specifying the filename, you do not need to specify path.  The map tool automatically looks in the directory immediately above this one for the "data" directory, and loads all of it's resources from there.
-
 -----------------
 General Controls:
 
@@ -61,54 +44,18 @@ Right mouse button = De-select tiles in the main window.
 
 Middle mouse button = Scroll the map, the further away from center, the faster the map scrolls
 
-NOTES: Hold down del while clicking the left mouse button to delete characters from the map.  The player character must be placed on the map before all other characters.
+NOTES: Hold down del while clicking the left mouse button to delete characters from the map.
+       The player character must be placed on the map before all other characters.
 
 ----------------------------
 Adding Monsters and objects:
 
-General step by step:
+When adding an object or monster, you must add the object's filename to the
+"default.charlist", and you must also add the object's sound entries to the
+"entsndlist.data" file. Both files are python pickled files. This means to
+edit them you would do something like:
 
-This is not for those with weak constitutions, the author sometimes got lost when adding characters and objects. No guarantee is made that you will be able to use any features beyond what the game already does. There are some flags and data that look like they might be very useful, but they may or may not be fully functional, and only an inspection of the source code will reveal the details.
-
-You will need a set of sprites. The sprite image file can be created in any image manipulation program you like, and should be in ".bmp" format. (The original sprites were created in Gimp.)
-
-Each frame should be separated by one pixel. Look at one of the existing sprite files to see how it is setup.
-
-Next, Copy an existing monster file to a new file. The name should be something like:
-
-mynewmonster.data
-
-Then edit this file using the "chared.py" utility. (You will need to have
-python installed with Tk support to do this.)
-
-Here is a quick rundown of the fields in chared:
-
-Filename             -- The current file you are working on. Enter a new filename and press enter to load.
-
-Spritedata           -- The information specific to the sprite file, width of tiles, first tile to load, color key, and the total number of tiles to be loaded.
-
-Spritefile           -- The file to load the sprite image data from.
-
-SoundTag             -- Used by the game to determine which sounds to play for which events.
-
-BoundingBoxOfset     -- Adjustments to the bounding box.
-
-AnimationFrameList   -- A list of animation lists
-
-AnimationIndexLIst   -- An index into the list of animation lists
-
-AIFlags              -- AI flags, see source code in "game_entities.py" in the main game folder for details.
-
-FireOffsetStanding   -- Where a bullet should originate from. standing character (All)
-
-FireOffsetKneeling   -- Where a bullet should originate, player only.
-
-Flags                -- Flags, see sourcecode for details.
-
-
-Finally, when adding an object or monster, you must add the object's filename to the "default.charlist", and you must also add the object's sound entries to the "entsndlist.data" file. Both files are python pickled files. This means to edit them you would do something like:
-
-# python               
+python               
 Python 2.3.3 (#1, Feb 19 2004, 03:54:07) 
 [GCC 3.3.2 20031218 (Gentoo Linux 3.3.2-r5, propolice-3.3-7)] on linux2
 Type "help", "copyright", "credits" or "license" for more information.
@@ -141,7 +88,6 @@ Type "help", "copyright", "credits" or "license" for more information.
 >>> pickle.dump(mylist6, f)
 >>> f.close()
 
-(Entries in the sound list that contain "None" will be ignored during the game)
 
 -----------------
 Additional Notes:
@@ -150,11 +96,6 @@ When inserting an "End LVL" tile, you will be prompted with a pop-up box for the
 
 To allow the player to jump up "through" platforms, but still land on them, set the top, left, and right sides to passable. The same is true of walls, you must set the top and bottom of wall tiles to passable to prevent the player from "standing" on the edges of tiles in the center of a wall.
 
-To edit the various data like the song to play during the level, you will need to use the "maploadtool.py" script in the main game directory.
-
-To edit scene files (The paged "cut" scenes), use "scnloadtool.py".
-
-
 License:
 ------------------------------
 
@@ -162,9 +103,8 @@ All data files related to "Adventures on Planet Zephulor"
 including data file editors, scripts and data files are released under 
 the GNU General Public License. Please see "COPYING.txt" for details.
 
-All artwork and sound licensed under the Creative Commons 
-Attribution-NonCommercial-ShareAlike License. See the file 
-"COPYING-ART-SOUND.txt" for details.
+All artwork and sound licensed under the GPL. Please see "COPYING.txt" for
+details.
 
 ------------------------------
 This program is free software; you can redistribute it and/or modify

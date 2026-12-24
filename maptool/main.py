@@ -40,7 +40,8 @@
 import pygame
 import os
 import sys
-import string
+# shared helpers (pickleio) live in the parent directory; append so the maptool's own modules win
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from pygame.locals import *
 from game_entities import *
 from game_map import *
@@ -139,10 +140,10 @@ def main():
         if sys.argv[1] == "create":
             filename = sys.argv[2]
             tilefile = sys.argv[3]
-            #tilewidth = string.atoi(sys.argv[4])
-            #tileheight = string.atoi(sys.argv[5])
-            width = string.atoi(sys.argv[4])
-            height = string.atoi(sys.argv[5])
+            #tilewidth = int(sys.argv[4])
+            #tileheight = int(sys.argv[5])
+            width = int(sys.argv[4])
+            height = int(sys.argv[5])
             bgtag = sys.argv[6]
             musicfile = sys.argv[7]
 
@@ -458,8 +459,8 @@ def main():
 
         # If we have clicked the middle mouse button, start centering
         if mouse1.mousestate[1]:
-            xhalf = screenwidth / 2
-            yhalf = screenheight / 2
+            xhalf = screenwidth // 2
+            yhalf = screenheight // 2
 
             if mouse1.screenrect[0] > xhalf:
                 xspeed = (mouse1.screenrect[0] - xhalf) * 0.3

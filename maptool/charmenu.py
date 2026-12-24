@@ -39,7 +39,7 @@
 import pygame
 import myimg
 import os
-import pickle
+import pickleio
 
 class charmenu_base:
     """Main charmenu class"""
@@ -129,15 +129,15 @@ class charmenu_base:
         fullname = os.path.join('../data', filename)
 
         try:
-            # Open file for write
-            f = file(fullname, 'r')
+            # Open the (plain text) character list for read
+            f = open(fullname, "r")
         except:
             self.status = "Error opening file " + repr(filename) + " for read."
             return None
 
         # Now pickle the data
         # Load the character list
-        #self.charlist = pickle.load(f)
+        #self.charlist = pickleio.load(f)
 
         #print self.charlist
 
@@ -145,8 +145,9 @@ class charmenu_base:
 
         for line in f:
             # Strip off the trailing newline if there is one
-            if line[len(line) - 1] == '\n':
-                line = line[0:(len(line) - 1)]
+            line = line.rstrip("\r\n")
+            if not line:
+                continue
 
             self.charlist.append(line)
             self.loadchar(line)
@@ -168,16 +169,16 @@ class charmenu_base:
 
         try:
             # Open file for read
-            f = file(fullname, 'r')
+            f = open(fullname, "rb")
         except:
             self.status = "Error opening file " + repr(filename) + " for read."
             return
 
         # Get the image file attributes (numtiles=0, colorkey=-1, tilewidth=32, tileheight=32, top=0, left=0, bottom=0, right=0)
-        imagefileattrib = pickle.load(f)
+        imagefileattrib = pickleio.load(f)
 
         # Get the name of the image file (The second thing in the character file)
-        imagefile = pickle.load(f)
+        imagefile = pickleio.load(f)
 
         # because we have a number of things we need to specify about the tiles, and we only load
         # one at a time, we do loading here, rather than in a seperate function

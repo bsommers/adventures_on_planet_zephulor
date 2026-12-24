@@ -79,8 +79,8 @@ class tilemenu_base:
         self.viewportwidth = self.viewport[2] - self.viewport[0]
         self.viewportheight = self.viewport[3] - self.viewport[1]
 
-        self.tileswide = self.viewportwidth / (self.tilewidth + self.pad)
-        self.tileshigh = self.viewportheight / (self.tileheight + self.pad)
+        self.tileswide = self.viewportwidth // (self.tilewidth + self.pad)
+        self.tileshigh = self.viewportheight // (self.tileheight + self.pad)
 
         self.background = pygame.Surface((self.viewportwidth, self.viewportheight))
         self.background = self.background.convert()
@@ -156,8 +156,8 @@ class tilemenu_base:
             wherex = x
             wherey = y
 
-            tile = wherex / (self.tilewidth + self.pad)
-            tile += (wherey / (self.tileheight + self.pad)) * self.tileswide
+            tile = wherex // (self.tilewidth + self.pad)
+            tile += (wherey // (self.tileheight + self.pad)) * self.tileswide
 
             # Add offset (used for draw too) to the tile number
             tile += self.startoffset

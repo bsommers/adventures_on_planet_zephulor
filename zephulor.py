@@ -38,7 +38,7 @@
 """
 
 # init the SDL window
-import pygame, os, sys, string
+import pygame, os, sys, pickleio
 from pygame.locals import *
 
 # We load the config first
@@ -122,12 +122,12 @@ for item in sys.argv:
         config.nosfx = 1
     elif item == "--no-parallax":
         config.noparallax = 1
-    elif "--speed=" in item:
-        array = string.split(item, "=")
-        config.gamespeed = string.atoi(array[1])
-    elif "--level=" in item:
+    elif item.find("--speed=") > -1:
+        array = item.split("=")
+        config.gamespeed = int(array[1])
+    elif item.find("--level=") > -1:
         # If specified, change starting level to user specified
-        array = string.split(item, "=")
+        array = item.split("=")
         startlevel = array[1]
 
 # These must follow the init
@@ -144,49 +144,49 @@ def savegame(map, filename):
     filename = os.path.join(config.confdir, filename)
 
     try:
-        f = file(filename, "w")
+        f = open(filename, "wb")
 
-        cPickle.dump(map.mapfile, f)
-        cPickle.dump(map.viewport, f)
+        pickleio.dump(map.mapfile, f)
+        pickleio.dump(map.viewport, f)
 
-        cPickle.dump(map.playerchar.screenrect, f)
-        cPickle.dump(map.playerchar.begscreenrect, f)
-        cPickle.dump(map.playerchar.maprect, f)
-        cPickle.dump(map.playerchar.begmaprect, f)
-        cPickle.dump(map.playerchar.boundrect, f)
-        cPickle.dump(map.playerchar.begboundrect, f)
-        cPickle.dump(map.playerchar.state, f)
-        cPickle.dump(map.playerchar.hitpoints, f)
-        cPickle.dump(map.playerchar.xvel, f)
-        cPickle.dump(map.playerchar.xtvel, f)
-        cPickle.dump(map.playerchar.yvel, f)
-        cPickle.dump(map.playerchar.ytvel, f)
-        cPickle.dump(map.playerchar.cur_anim, f)
-        cPickle.dump(map.playerchar.cur_cel, f)
-        cPickle.dump(map.playerchar.dead, f)
-        cPickle.dump(map.playerchar.dying, f)
-        cPickle.dump(map.playerchar.dodamage, f)
-        cPickle.dump(map.playerchar.bulletdamage, f)
-        cPickle.dump(map.playerchar.jumprate, f)
-        cPickle.dump(map.playerchar.score, f)
+        pickleio.dump(map.playerchar.screenrect, f)
+        pickleio.dump(map.playerchar.begscreenrect, f)
+        pickleio.dump(map.playerchar.maprect, f)
+        pickleio.dump(map.playerchar.begmaprect, f)
+        pickleio.dump(map.playerchar.boundrect, f)
+        pickleio.dump(map.playerchar.begboundrect, f)
+        pickleio.dump(map.playerchar.state, f)
+        pickleio.dump(map.playerchar.hitpoints, f)
+        pickleio.dump(map.playerchar.xvel, f)
+        pickleio.dump(map.playerchar.xtvel, f)
+        pickleio.dump(map.playerchar.yvel, f)
+        pickleio.dump(map.playerchar.ytvel, f)
+        pickleio.dump(map.playerchar.cur_anim, f)
+        pickleio.dump(map.playerchar.cur_cel, f)
+        pickleio.dump(map.playerchar.dead, f)
+        pickleio.dump(map.playerchar.dying, f)
+        pickleio.dump(map.playerchar.dodamage, f)
+        pickleio.dump(map.playerchar.bulletdamage, f)
+        pickleio.dump(map.playerchar.jumprate, f)
+        pickleio.dump(map.playerchar.score, f)
 
         for char in map.charlist:
-            cPickle.dump(char.screenrect, f)
-            cPickle.dump(char.maprect, f)
-            cPickle.dump(char.boundrect, f)
-            cPickle.dump(char.state, f)
-            cPickle.dump(char.hitpoints, f)
-            cPickle.dump(char.xvel, f)
-            cPickle.dump(char.xtvel, f)
-            cPickle.dump(char.yvel, f)
-            cPickle.dump(char.ytvel, f)
-            cPickle.dump(char.cur_anim, f)
-            cPickle.dump(char.cur_cel, f)
-            cPickle.dump(char.dead, f)
-            cPickle.dump(char.dying, f)
-            cPickle.dump(char.firebonus, f)
-            cPickle.dump(char.jumpbonus, f)
-            cPickle.dump(char.invulnbonus, f)
+            pickleio.dump(char.screenrect, f)
+            pickleio.dump(char.maprect, f)
+            pickleio.dump(char.boundrect, f)
+            pickleio.dump(char.state, f)
+            pickleio.dump(char.hitpoints, f)
+            pickleio.dump(char.xvel, f)
+            pickleio.dump(char.xtvel, f)
+            pickleio.dump(char.yvel, f)
+            pickleio.dump(char.ytvel, f)
+            pickleio.dump(char.cur_anim, f)
+            pickleio.dump(char.cur_cel, f)
+            pickleio.dump(char.dead, f)
+            pickleio.dump(char.dying, f)
+            pickleio.dump(char.firebonus, f)
+            pickleio.dump(char.jumpbonus, f)
+            pickleio.dump(char.invulnbonus, f)
 
         f.close()
     except:
@@ -200,12 +200,12 @@ def prefetchload(filename):
     mapname = None
 
     try:
-        f = file(filename, "r")
+        f = open(filename, "rb")
     except:
         print("Unable to open file for map name prefetch:", filename)
         return(None)
 
-    mapname = cPickle.load(f)
+    mapname = pickleio.load(f)
     f.close()
 
     return(mapname)
@@ -216,54 +216,54 @@ def loadgame(map, filename):
     filename = os.path.join(config.confdir, filename)
 
     try:
-        f = file(filename, "r")
+        f = open(filename, "rb")
     except:
         print("There was an error loading game from file:", filename)
         return(None)
 
-    mapfile = cPickle.load(f)
-    map.viewport = cPickle.load(f)
+    mapfile = pickleio.load(f)
+    map.viewport = pickleio.load(f)
 
-    map.playerchar.screenrect = cPickle.load(f)
-    map.playerchar.begscreenrect = cPickle.load(f)
-    map.playerchar.maprect = cPickle.load(f)
-    map.playerchar.begmaprect = cPickle.load(f)
-    map.playerchar.boundrect = cPickle.load(f)
-    map.playerchar.begboundrect = cPickle.load(f)
-    map.playerchar.state = cPickle.load(f)
-    map.playerchar.hitpoints = cPickle.load(f)
-    map.playerchar.xvel = cPickle.load(f)
-    map.playerchar.xtvel = cPickle.load(f)
-    map.playerchar.yvel = cPickle.load(f)
-    map.playerchar.ytvel = cPickle.load(f)
-    map.playerchar.cur_anim = cPickle.load(f)
-    map.playerchar.cur_cel = cPickle.load(f)
-    map.playerchar.dead = cPickle.load(f)
-    map.playerchar.dying = cPickle.load(f)
-    map.playerchar.dodamage = cPickle.load(f)
-    map.playerchar.bulletdamage = cPickle.load(f)
-    map.playerchar.jumprate = cPickle.load(f)
-    map.playerchar.score = cPickle.load(f)
+    map.playerchar.screenrect = pickleio.load(f)
+    map.playerchar.begscreenrect = pickleio.load(f)
+    map.playerchar.maprect = pickleio.load(f)
+    map.playerchar.begmaprect = pickleio.load(f)
+    map.playerchar.boundrect = pickleio.load(f)
+    map.playerchar.begboundrect = pickleio.load(f)
+    map.playerchar.state = pickleio.load(f)
+    map.playerchar.hitpoints = pickleio.load(f)
+    map.playerchar.xvel = pickleio.load(f)
+    map.playerchar.xtvel = pickleio.load(f)
+    map.playerchar.yvel = pickleio.load(f)
+    map.playerchar.ytvel = pickleio.load(f)
+    map.playerchar.cur_anim = pickleio.load(f)
+    map.playerchar.cur_cel = pickleio.load(f)
+    map.playerchar.dead = pickleio.load(f)
+    map.playerchar.dying = pickleio.load(f)
+    map.playerchar.dodamage = pickleio.load(f)
+    map.playerchar.bulletdamage = pickleio.load(f)
+    map.playerchar.jumprate = pickleio.load(f)
+    map.playerchar.score = pickleio.load(f)
 
     mainhud.pscore = map.playerchar.score    
 
     for char in map.charlist:
-        char.screenrect = cPickle.load(f)
-        char.maprect= cPickle.load(f)
-        char.boundrect = cPickle.load(f)
-        char.state = cPickle.load(f)
-        char.hitpoints = cPickle.load(f)
-        char.xvel = cPickle.load(f)
-        char.xtvel = cPickle.load(f)
-        char.yvel = cPickle.load(f)
-        char.ytvel = cPickle.load(f)
-        char.cur_anim = cPickle.load(f)
-        char.cur_cel = cPickle.load(f)
-        char.dead = cPickle.load(f)
-        char.dying = cPickle.load(f)
-        char.firebonus = cPickle.load(f)
-        char.jumpbonus = cPickle.load(f)
-        char.invulnbonus = cPickle.load(f)
+        char.screenrect = pickleio.load(f)
+        char.maprect= pickleio.load(f)
+        char.boundrect = pickleio.load(f)
+        char.state = pickleio.load(f)
+        char.hitpoints = pickleio.load(f)
+        char.xvel = pickleio.load(f)
+        char.xtvel = pickleio.load(f)
+        char.yvel = pickleio.load(f)
+        char.ytvel = pickleio.load(f)
+        char.cur_anim = pickleio.load(f)
+        char.cur_cel = pickleio.load(f)
+        char.dead = pickleio.load(f)
+        char.dying = pickleio.load(f)
+        char.firebonus = pickleio.load(f)
+        char.jumpbonus = pickleio.load(f)
+        char.invulnbonus = pickleio.load(f)
 
     f.close()
 
@@ -279,19 +279,19 @@ def cutscene(scenefile, screen, wait=0):
 
     try:
         # Open the scene file and read it in
-        f = file(scenefile, 'r')
+        f = open(scenefile, "rb")
     except:
         print("Unable to open scene file: ", scenefile)
         return(0);
 
     # Get the number of entries in the scene file
-    entries = cPickle.load(f)
+    entries = pickleio.load(f)
 
     # Get the next map if there is one
-    nextmap = cPickle.load(f)
+    nextmap = pickleio.load(f)
 
     # See if the scene says to wait
-    scnwait = cPickle.load(f)
+    scnwait = pickleio.load(f)
 
     # If the scene says to wait
     if scnwait != None:
@@ -302,12 +302,12 @@ def cutscene(scenefile, screen, wait=0):
 
     # For each entry
     for i in range(entries):
-        entry = cPickle.load(f)
+        entry = pickleio.load(f)
         image = loadimage(entry)
 
         # Center the image on the background
-        x = (background.get_width() - image.get_width()) / 2
-        y = (background.get_height() - image.get_height()) / 2
+        x = (background.get_width() - image.get_width()) // 2
+        y = (background.get_height() - image.get_height()) // 2
 
         # Copy the cutscene image onto the background
         background.blit(image, (x, y))
@@ -409,8 +409,8 @@ def main(loadinternal="no"):
 
     menuw = 256
     menuh = 384
-    menux1 = (config.screenwidth - menuw) / 2
-    menuy1 = (config.screenheight - menuh) / 2
+    menux1 = (config.screenwidth - menuw) // 2
+    menuy1 = (config.screenheight - menuh) // 2
     menux2 = menux1 + menuw
     menuy2 = menuy1 + menuh
     mainmenu = menu_base(menux1, menuy1, menux2, menuy2, levels=4)
@@ -448,8 +448,8 @@ def main(loadinternal="no"):
     pausey = 0
     pausex = pauseimg.get_width()
     pausey = pauseimg.get_height()
-    pausex = (config.screenwidth - pausex) / 2
-    pausey = (config.screenheight - pausey) / 2
+    pausex = (config.screenwidth - pausex) // 2
+    pausey = (config.screenheight - pausey) // 2
 
     keyflag = 0
     quit = 0
