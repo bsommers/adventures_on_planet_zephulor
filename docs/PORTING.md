@@ -30,6 +30,12 @@ Python 2 strings are decoded as latin-1, matching how the original wrote them.
   (this repo's docs follow the code).
 - `data/firstmap.data` is a truncated early prototype that the loader can't read; the game never uses it.
 
+## Fixed after the port
+These date from the original code:
+- Closing the window during a wait-for-key cutscene did nothing, and the wait loop used a full CPU core.
+- The saved sound-effects volume was not applied until you clicked in the menu.
+- Releasing one arrow key stopped the player even while the other was still held.
+
 ## Not changed
 Game logic, physics, AI, 20 fps tick, file layout, menu, and the editors' behaviour.
 Not verified: real audio output, interactive play feel, the Tk character editor and the

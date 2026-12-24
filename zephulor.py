@@ -321,11 +321,17 @@ def cutscene(scenefile, screen, wait=0):
 
             while(not endloop):
                 for event in pygame.event.get():
-                    if event.type == KEYDOWN:
+                    if event.type == QUIT:
+                        config.save()
+                        pygame.quit()
+                        sys.exit()
+                    elif event.type == KEYDOWN:
                         if event.key == K_ESCAPE:
                             endloop = 2
                         else:
                             endloop = 1
+                # Don't spin a whole CPU core while waiting for a key
+                pygame.time.wait(20)
             endloop = 0
  
         # If the endloop flag is set to 2, that means escape the whole scene file
@@ -336,6 +342,12 @@ def cutscene(scenefile, screen, wait=0):
 
     return(nextmap)
 
+
+def resume_held(player, key, move):
+    """After a direction key is released, keep moving if the other is still held"""
+
+    if pygame.key.get_pressed()[key] and not player.state['moving_x'] and not player.dying:
+        move()
 
 # What music we were playing last time.
 oldmusic = None
@@ -441,6 +453,7 @@ def main(loadinternal="no"):
 
     # Set the volume for music
     music.setvol(config.musicvol)
+    entsfxlist.setvol(config.soundvol)
 
     # Load up the pause image
     pauseimg = myimg.loadimage('pause.bmp', colorkey=-1)
@@ -566,10 +579,10 @@ def main(loadinternal="no"):
                     map1.playerchar.kneel_off()
                 if event.key == keyleft:
                     map1.playerchar.left_off()
-                    pass
+                    resume_held(map1.playerchar, keyright, map1.playerchar.right_on)
                 if event.key == keyright:
                     map1.playerchar.right_off()
-                    pass
+                    resume_held(map1.playerchar, keyleft, map1.playerchar.left_on)
                 if event.key == keyjump:
                     map1.playerchar.jump_off()
                     map1.playerchar.jumpkey = 0
