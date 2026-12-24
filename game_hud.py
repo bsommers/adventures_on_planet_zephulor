@@ -83,7 +83,7 @@ class hud:
         (bx,by) = xxx_todo_changeme1
         (ehx,ehy) = xxx_todo_changeme2
         (sx,sy) = xxx_todo_changeme3
-        newtxt = "Score: 000 "
+        newtxt = "Score: 00000 "
         text = self.font.render(newtxt, 1, (210, 210, 210))
         # Get size to create surface
         text_rect = text.get_rect()
@@ -124,10 +124,14 @@ class hud:
 
         self.scoreimage.fill((200, 0, 0))
 
-        # Update the score
-        text = self.font.render(newtxt, 1, (210, 10, 10))
+        # Update the score: light text with a dark outline, readable on any background.
+        # Not antialiased, so no fringe is left around the transparent colour
+        outline = self.font.render(newtxt, 0, (0, 0, 0))
+        for offset in ((0, 0), (1, 0), (2, 0), (0, 1), (2, 1), (0, 2), (1, 2), (2, 2)):
+            self.scoreimage.blit(outline, offset)
 
-        self.scoreimage.blit(text, (0,0))
+        text = self.font.render(newtxt, 0, (255, 230, 90))
+        self.scoreimage.blit(text, (1,1))
 
         return(self.pscore)
 

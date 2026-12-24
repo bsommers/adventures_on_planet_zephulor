@@ -46,7 +46,9 @@ The first run shows the intro scene (press a key to advance each screen).
 ## Remap keys and change settings
 
 Press **Esc** → *Setup* → *Controls*, click an action, press the new key (Esc itself is reserved).
-*Sound* has volume sliders; *Fullscreen* toggles and restarts the window. Settings persist in
+*Sound* has volume sliders (left/right arrows); *Fullscreen* toggles fullscreen.
+The window can be resized and the picture scales to fit. Controllers work without setup; binding
+a new key needs the keyboard. Settings persist in
 `~/.zephulor/main.cfg`; delete that file to reset.
 
 ## Save and load

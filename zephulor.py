@@ -38,7 +38,7 @@
 """
 
 # init the SDL window
-import pygame, os, sys, pickleio
+import pygame, os, sys, pickleio, gamepad
 from pygame.locals import *
 
 # We load the config first
@@ -77,6 +77,7 @@ if not os.access(config.confdir, os.W_OK) or not os.access(config.confdir, os.X_
 config.load('main.cfg')
 
 pygame.init()
+gamepad.init()
 
 # Check to see whether some modules that could cause problems initialized properly
 if not pygame.font.get_init(): 
@@ -84,7 +85,8 @@ if not pygame.font.get_init():
 if not pygame.mixer.get_init(): 
     print("Error initializing sound system. Sound disabled.")
     print("If your sound card is properly configured and works in other applications,")
-    print("please email: bugs@hollowworks.com with the details of this error message,")
+    print("please report it at https://github.com/bsommers/adventures_on_planet_zephulor")
+    print("with the details of this error message,")
     print("and your system specifications (Operating system, sound card, drivers, etc...)")
     config.nomusic = 1
     config.nosfx = 1
@@ -106,7 +108,7 @@ for item in sys.argv:
         print("                         speed 0 runs the game at the maximum rate")
         print("      --level=FILENAME   start game at the specified level")
         print()
-        print("Report bugs to <bugs@hollowworks.com>.")
+        print("Report bugs at https://github.com/bsommers/adventures_on_planet_zephulor")
         sys.exit()
     elif item in ("--version", "-v"):
         print("Adventures on Planet Zephulor 2004.10.23")
@@ -320,7 +322,7 @@ def cutscene(scenefile, screen, wait=0):
         if wait != 0:
 
             while(not endloop):
-                for event in pygame.event.get():
+                for event in gamepad.translate(pygame.event.get(), 'scene'):
                     if event.type == QUIT:
                         config.save()
                         pygame.quit()
@@ -346,19 +348,48 @@ def cutscene(scenefile, screen, wait=0):
 def resume_held(player, key, move):
     """After a direction key is released, keep moving if the other is still held"""
 
-    if pygame.key.get_pressed()[key] and not player.state['moving_x'] and not player.dying:
+    if gamepad.held(key) and not player.state['moving_x'] and not player.dying:
         move()
+
+def confirm_quit(screen):
+    """Ask before quitting. Returns True to quit"""
+
+    before = screen.copy()
+
+    box = pygame.Rect(0, 0, 250, 100)
+    box.center = screen.get_rect().center
+    pygame.draw.rect(screen, (0, 0, 0), box)
+    pygame.draw.rect(screen, (255, 220, 80), box, 2)
+
+    font = pygame.font.Font(None, 36)
+    for text, dy in (("Quit the game?", -20), ("Y = yes    N = no", 20)):
+        image = font.render(text, 1, (210, 210, 210))
+        screen.blit(image, image.get_rect(center=(box.centerx, box.centery + dy)))
+
+    pygame.display.flip()
+
+    while True:
+        for event in gamepad.translate(pygame.event.get(), 'menu'):
+            if event.type == QUIT:
+                return True
+            if event.type == KEYDOWN:
+                if event.key in (K_y, K_RETURN, K_KP_ENTER):
+                    return True
+                if event.key in (K_n, K_ESCAPE, K_BACKSPACE):
+                    screen.blit(before, (0, 0))
+                    return False
+        pygame.time.wait(20)
 
 # What music we were playing last time.
 oldmusic = None
 map1 = map_base()
 paused = 0
 
-def main(loadinternal="no"):
+def main():
 
     global map1, paused, oldmusic
 
-    # This variable tells the system whether or not to reload on exit, i.e. for screen width changes
+    # Whether to run main() again on exit, i.e. to start a new game
     reload = 0
 
     # Now that the config is loaded, set all of the keys
@@ -373,47 +404,24 @@ def main(loadinternal="no"):
     keysave = config.key('QuickSave')
     keyload = config.key('QuickLoad')
 
-    if config.fullscreen == 1:
-        screen = pygame.display.set_mode((config.screenwidth, config.screenheight), FULLSCREEN|HWSURFACE|DOUBLEBUF)
-    else:
-        screen = pygame.display.set_mode((config.screenwidth, config.screenheight), HWSURFACE|DOUBLEBUF)
+    # The window is created once: pygame can't set up a second SCALED window,
+    # and main() runs again for "Start New"
+    screen = pygame.display.get_surface()
+
+    if screen is None:
+        # SCALED draws at the game's own size and stretches it to fit the window or screen
+        flags = pygame.SCALED | pygame.RESIZABLE
+        if config.fullscreen == 1:
+            flags |= FULLSCREEN
+
+        screen = pygame.display.set_mode((config.screenwidth, config.screenheight), flags)
 
     pygame.display.set_caption('Adventures on Planet Zephulor')
     pygame.mouse.set_visible(0)
 
     cutscene("startup.scn", screen)
 
-    # If load internal is not true, load the default start map
-    if loadinternal == "no":
-
-#        # Get the name of the map that is used in the load file
-#        mapname = prefetchload("002.sav")
-#
-#        if mapname != None:
-#            # If the map name does not match the current map, load the map in question
-#            if not map1.mapfile == mapname:
-#                del map1
-#                map1 = map_base()
-#                map1.load(mapname, viewrect = [ 0, 0, config.screenwidth, config.screenheight ])
-#                music.load(map1.musicfile)
-#                # Set the volume for music
-#                music.setvol(config.musicvol)
-#            
-#            # Now load the game    
-#            loadgame(map1, "002.sav")
-#        else:
-#
-         map1.load(startlevel, viewrect = [ 0, 0, config.screenwidth, config.screenheight])
-
-    # Else if it is true, load internal save
-    elif loadinternal == "yes":
-        # Get the name of the map that is used in the load file
-        mapname = prefetchload("internal.sav")
-
-        # Make sure the save file exists
-        if mapname != None:
-            # Finally load our game data
-            loadgame(map1, "internal.sav")
+    map1.load(startlevel, viewrect = [ 0, 0, config.screenwidth, config.screenheight])
 
     mainhud.load('heart.bmp', (10, 4), 'bullet1.bmp', (10, 20), 'eheart.bmp', (10, 460), (550, 455))
 
@@ -474,20 +482,101 @@ def main(loadinternal="no"):
 
     music.play()
 
+    def ask_quit():
+        """Quit if the player confirms"""
+        nonlocal quit
+
+        if confirm_quit(screen):
+            quit = 1
+        else:
+            # Releases that happened while the question was up were swallowed
+            for key in (keydown, keyleft, keyright, keyjump):
+                if not gamepad.held(key):
+                    pygame.event.post(pygame.event.Event(KEYUP, key=key))
+
+    def close_menu():
+        nonlocal menu
+
+        menu = 0
+
+        # Hide the mouse
+        pygame.mouse.set_visible(0)
+
+    def menu_action(result):
+        """Carry out a chosen menu item"""
+        global map1
+        nonlocal quit, reload
+
+        # Quit if result is 999
+        if result == 999:
+            ask_quit()
+        # Else, leave menu
+        elif result == 998:
+            close_menu()
+        elif result == 997:
+            if config.fullscreen == 0:
+                config.fullscreen = 1
+            else:
+                config.fullscreen = 0
+
+            try:
+                pygame.display.toggle_fullscreen()
+            except pygame.error:
+                print("Can't switch now; the setting applies the next time the game starts")
+            close_menu()
+        elif result == 996:
+            cutscene("save.scn", screen)
+            savegame(map1, "001.sav")
+            close_menu()
+
+        elif result == 995:
+            cutscene("load.scn", screen)
+
+            # Get the name of the map that is used in the load file
+            mapname = prefetchload("001.sav")
+
+            if mapname != None:
+                # If the map name does not match the current map, load the map in question
+                if not map1.mapfile == mapname:
+                    del map1
+                    map1 = map_base()
+                    map1.load(mapname, viewrect = [ 0, 0, config.screenwidth, config.screenheight ])
+                    music.load(map1.musicfile)
+                    # Set the volume for music
+                    music.setvol(config.musicvol)
+
+                # Now load the game
+                loadgame(map1, "001.sav")
+
+            close_menu()
+
+        # This will reload the game at the beginning.
+        elif result == 994:
+            reload = 1
+            quit = 1
+
+        elif result == 993:
+            close_menu()
+            cutscene('credits.scn', screen)
+
+        # Volume may have changed, reload it
+        music.setvol(config.musicvol)
+        entsfxlist.setvol(config.soundvol)
+
     while not quit:
     
         clock.tick(config.gamespeed)
 
         music.loop()
     
-        for event in pygame.event.get():
+        for event in gamepad.translate(pygame.event.get(), 'menu' if menu else 'game'):
             if event.type == QUIT:
                 quit = 1
             elif event.type == KEYDOWN:
 
                 if mainmenu.waiting:
                     # This prevents the user from overriding the menu key, i.e. they can't assign escape
-                    if event.key != K_ESCAPE:
+                    if event.key != K_ESCAPE and not getattr(event, 'pad', False):
                         mainmenu.getinput(event.key)
 
                         # Reset the key mappings
@@ -502,6 +591,27 @@ def main(loadinternal="no"):
                         keysave = config.key('QuickSave')
                         keyload = config.key('QuickLoad')
 
+                elif menu:
+                    # Arrows, Enter and Backspace drive the menu; the game gets no keys
+                    if event.key == K_ESCAPE:
+                        close_menu()
+                    elif event.key == keyqquit:
+                        ask_quit()
+                    elif event.key == K_UP:
+                        mainmenu.move(-1)
+                    elif event.key == K_DOWN:
+                        mainmenu.move(1)
+                    elif event.key == K_LEFT:
+                        mainmenu.adjust(-0.1)
+                        menu_action(mainmenu.menulevel)
+                    elif event.key == K_RIGHT:
+                        mainmenu.adjust(0.1)
+                        menu_action(mainmenu.menulevel)
+                    elif event.key in (K_RETURN, K_KP_ENTER, K_SPACE):
+                        menu_action(mainmenu.activate(getattr(event, 'pad', False)))
+                    elif event.key == K_BACKSPACE:
+                        menu_action(mainmenu.back())
+
                 else:
                     if event.key == keypause:
                         # Pause/Unpause
@@ -512,26 +622,19 @@ def main(loadinternal="no"):
     
                     # Show the menu
                     if event.key == K_ESCAPE:
-                        if menu == 0:
-                            menu = 1
-                            
-                            # Reset the menu to the first level
-                            mainmenu.menulevel = 0
-                            
-                            # Make the mouse visible
-                            pygame.mouse.set_visible(1)
-                
-                            #cutscene('logo.scn', screen)
-                        else:
-                            menu = 0
-    
-                            # Hide the mouse
-                            pygame.mouse.set_visible(0)
-    
+                        menu = 1
+
+                        # Reset the menu to the first level
+                        mainmenu.menulevel = 0
+                        mainmenu.selected = 0
+
+                        # Make the mouse visible
+                        pygame.mouse.set_visible(1)
+
                     # Pressing this key means quick quit
                     if event.key == keyqquit:
-                        quit = 1
-    
+                        ask_quit()
+
                     # Only allow the player to do things if we are not paused
                     if not paused:
                         #if event.key == keyup: -- un-needed
@@ -589,75 +692,11 @@ def main(loadinternal="no"):
 
             elif event.type == MOUSEBUTTONDOWN:
                 if menu != 0:
-                    result = mainmenu.getclick(pygame.mouse.get_pos())
+                    menu_action(mainmenu.getclick(pygame.mouse.get_pos()))
 
-                    # Quit if result is 999
-                    if result == 999:
-                        quit = 1
-                    # Else, leave menu
-                    elif result == 998:
-                        # Hide the mouse
-                        pygame.mouse.set_visible(0)
-
-                        menu = 0
-                    elif result == 997:
-                        if config.fullscreen == 0:
-                            config.fullscreen = 1
-                        else:
-                            config.fullscreen = 0
-
-                        # Do an internal save
-                        savegame(map1, "internal.sav")
-
-                        quit = 1
-                        reload = 2
-                    elif result == 996:
-                        cutscene("save.scn", screen)
-                        savegame(map1, "001.sav")
-
-                        menu = 0
-
-                        # Hide the mouse
-                        pygame.mouse.set_visible(0)
-     
-                    elif result == 995:
-                        cutscene("load.scn", screen)
-
-                        # Get the name of the map that is used in the load file
-                        mapname = prefetchload("001.sav")
-
-                        if mapname != None:
-                            # If the map name does not match the current map, load the map in question
-                            if not map1.mapfile == mapname:
-                                del map1
-                                map1 = map_base()
-                                map1.load(mapname, viewrect = [ 0, 0, config.screenwidth, config.screenheight ])
-                                music.load(map1.musicfile)
-                                # Set the volume for music
-                                music.setvol(config.musicvol)
-                            
-                            # Now load the game    
-                            loadgame(map1, "001.sav")
-
-                        menu = 0
-
-                        # Hide the mouse
-                        pygame.mouse.set_visible(0)
-
-                    # This will reload the game at the beginning.
-                    elif result == 994: 
-                        reload = 1
-                        quit = 1
-
-                    elif result == 993: 
-                        # Hide the mouse
-                        pygame.mouse.set_visible(0)
-                        cutscene('credits.scn', screen)
-                        menu = 0
-
-                    # If the mouse button was pressed, volume may have changed, reload it
-                    music.setvol(config.musicvol)
-                    entsfxlist.setvol(config.soundvol)
+            elif event.type == MOUSEMOTION:
+                if menu != 0:
+                    mainmenu.hover(event.pos)
 
             elif event.type == MOUSEBUTTONUP:
                 pass
@@ -729,9 +768,5 @@ def main(loadinternal="no"):
 
     return(reload)
 
-result = 1
-while(result):
-    if result == 2:
-        result = main(loadinternal="yes")
-    else:
-        result = main()
+while main():
+    pass

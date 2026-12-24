@@ -64,9 +64,14 @@ Details, flags and troubleshooting: [docs/HOWTO.md](docs/HOWTO.md).
 | ← / → | Run | | **S** / **L** | Quick-save / quick-load |
 | ↓ | Kneel | | **P** | Pause |
 | **Z** | Jump | | **Esc** | Menu (setup, controls, save slots, fullscreen) |
-| **X** | Fire | | **Q** | Quit |
+| **X** | Fire | | **Q** | Quit (asks first) |
 
 Every key except Esc can be remapped in *Esc → Setup → Controls*.
+In the menu, use the arrows, Enter and Backspace, or the mouse.
+
+**Game controller:** d-pad or left stick to move and kneel, A to jump, X or B to fire,
+Start for the menu, Back to pause.
+
 You can also kill enemies by landing on them while holding jump.
 
 ## Command-line options

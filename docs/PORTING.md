@@ -36,8 +36,14 @@ These date from the original code:
 - The saved sound-effects volume was not applied until you clicked in the menu.
 - Releasing one arrow key stopped the player even while the other was still held.
 
+## Added since the port
+- The window can be resized and the picture scales to fit; fullscreen switches without a restart.
+- Game controller support (`gamepad.py`).
+- The menu works from the keyboard and controller as well as the mouse.
+- A readable score, and a confirmation before quitting.
+
 ## Not changed
-Game logic, physics, AI, 20 fps tick, file layout, menu, and the editors' behaviour.
+Game logic, physics, AI, 20 fps tick, data file layout and the editors' behaviour.
 Not verified: real audio output, interactive play feel, the Tk character editor and the
 map editor's editing operations (only launch and load were exercised), saves from the
 original Python 2 build, and the Windows installer (written but not run on Windows).

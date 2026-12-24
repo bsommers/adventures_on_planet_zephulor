@@ -285,6 +285,13 @@ class menu_base:
         """Initialize the main menu object, levels indicates how many total levels this menu will have"""
         self.rect = [ x1, y1, x2, y2 ]
 
+        # Per instance: a shared class list would pile up duplicates on reload
+        self.items = []
+
+        # The highlighted item, and the level it belongs to
+        self.selected = 0
+        self.selectedlevel = 0
+
         self.width = x2 - x1
         self.height = y2 - y1
        
@@ -413,6 +420,67 @@ class menu_base:
 
         return(self.menulevel)
 
+    def selectable(self):
+        """Items on this level that do something (not plain labels)"""
+        return [ item for item in self.items[self.menulevel]
+                 if item.type != 'st' or item.binding >= 0 ]
+
+    def current(self):
+        """The highlighted item; the first one after changing level"""
+        if self.menulevel > 800:
+            self.menulevel = 0
+
+        if self.selectedlevel != self.menulevel:
+            self.selectedlevel = self.menulevel
+            self.selected = 0
+
+        items = self.selectable()
+        self.selected %= len(items)
+        return items[self.selected]
+
+    def move(self, step):
+        self.current()
+        self.selected = (self.selected + step) % len(self.selectable())
+
+    def hover(self, pos):
+        """Highlight whatever the mouse is over"""
+        self.current()
+        for i, item in enumerate(self.selectable()):
+            if menu_item.getclick(item, pos):
+                self.selected = i
+
+    def adjust(self, delta):
+        """Change a volume slider by delta (0..1)"""
+        item = self.current()
+
+        if item.type == 'mvol':
+            level = config.musicvol
+        elif item.type == 'svol':
+            level = config.soundvol
+        else:
+            return
+
+        level = min(1.0, max(0.0, level + delta))
+        item.getclick((item.rect[0] + level * (item.rect[2] - item.rect[0]), item.rect[1]))
+
+    def activate(self, from_pad=False):
+        """Choose the highlighted item, as if it had been clicked"""
+        item = self.current()
+
+        # Sliders use left/right, and a controller can't type a new key binding
+        if item.type in ('mvol', 'svol') or (item.type == 'kv' and from_pad):
+            return self.menulevel
+
+        return self.getclick((item.rect[0], item.rect[1] + 1))
+
+    def back(self):
+        """Up one level; from the top level, return to the game"""
+        if self.menulevel == 0:
+            return 998
+
+        self.menulevel = 0 if self.menulevel == 1 else 1
+        return self.menulevel
+
     def draw(self, screen):
 
         screen.blit(self.background, (self.rect[0], self.rect[1]))
@@ -423,5 +491,9 @@ class menu_base:
 
         for item in self.items[self.menulevel]:
             item.draw(screen)
+
+        item = self.current()
+        pygame.draw.rect(screen, (255, 220, 80),
+                         (item.rect[0], item.rect[1], item.rect[2] - item.rect[0], self.itemheight), 2)
 
 
